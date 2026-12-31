@@ -1,0 +1,28 @@
+name: Close website after January 31 JST
+on:
+  schedule:
+    - cron: '0 15 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  close:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Remove GitHub Pages after cutoff
+        env:
+          GH_TOKEN: ${{ secrets.PAGES_ADMIN_TOKEN }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          if [ "$(date -u +%s)" -ge "$(date -u -d '2027-01-31 15:00:00' +%s)" ]; then
+            if [ -z "$GH_TOKEN" ]; then
+              echo "Set a repository-scoped PAGES_ADMIN_TOKEN with Pages(write) and Administration(write)."
+              exit 1
+            fi
+            gh api --method DELETE "repos/$REPO/pages"
+          fi

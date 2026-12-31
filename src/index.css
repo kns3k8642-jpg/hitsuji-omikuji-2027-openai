@@ -1,0 +1,229 @@
+@import "tailwindcss";
+
+@theme {
+  --color-washi: #f6f0e3;
+  --color-washi-paper: #fcf8ee;
+  --color-washi-sand: #ede4d0;
+  --color-indigo-ink: #1b2a47;
+  --color-indigo-deep: #111c33;
+  --color-vermilion: #b43427;
+  --color-vermilion-deep: #8f2419;
+  --color-gold: #a67c22;
+  --color-gold-bright: #d8b04f;
+  --color-gold-soft: #f5ebd0;
+  --color-kedama: #51487a;
+  --color-kedama-soft: #ece8f6;
+  --color-sumi: #1e2430;
+  --color-muted: #586070;
+  --color-border-washi: #d4c6aa;
+  --font-serif: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "MS PMincho", serif;
+  --font-sans: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    background-color: #f6f0e3;
+  }
+
+  body {
+    margin: 0;
+    background-color: #f6f0e3;
+    background-image:
+      radial-gradient(rgba(166, 140, 100, 0.14) 1px, transparent 1px),
+      radial-gradient(rgba(27, 42, 71, 0.045) 1px, transparent 1px);
+    background-size: 24px 24px, 39px 39px;
+    background-position: 0 0, 12px 19px;
+    color: #1e2430;
+    font-family: var(--font-sans);
+    line-height: 1.65;
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 3px solid #b43427;
+    outline-offset: 2px;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+.washi-divider {
+  border-color: #d4c6aa;
+}
+
+.ultra-foil-border {
+  background: linear-gradient(125deg, #d8b04f, #f5ebd0, #c8922b, #e7c6f0, #d8b04f);
+  background-size: 240% 240%;
+  animation: foil-shift 7s ease-in-out infinite;
+}
+
+@keyframes foil-shift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes prayer-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes prayer-spin-rev {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes prayer-bell {
+  0%, 100% {
+    transform: rotate(-10deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes prayer-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes prayer-float-a {
+  0%, 100% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate(8px, 12px) rotate(110deg);
+    opacity: 1;
+  }
+}
+
+@keyframes prayer-float-b {
+  0%, 100% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate(-10px, 10px) rotate(-120deg);
+    opacity: 1;
+  }
+}
+
+@keyframes prayer-sparkle {
+  0%, 100% {
+    transform: scale(0.75);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 1;
+  }
+}
+
+@keyframes progress-sweep {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.svg-spin-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: prayer-spin 13s linear infinite;
+}
+
+.svg-spin-rev {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: prayer-spin-rev 9s linear infinite;
+}
+
+.svg-bell-swing {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: prayer-bell 1.4s ease-in-out infinite;
+}
+
+.svg-sheep-bob {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: prayer-bob 1.8s ease-in-out infinite;
+}
+
+.svg-float-a {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: prayer-float-a 2.9s ease-in-out infinite;
+}
+
+.svg-float-b {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: prayer-float-b 3.5s ease-in-out infinite;
+}
+
+.svg-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: prayer-sparkle 1.6s ease-in-out infinite;
+}
+
+.prayer-progress-sweep {
+  transform-origin: left center;
+  animation: progress-sweep 5s linear forwards;
+}
+
+.reveal-pop {
+  animation: reveal-pop 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes reveal-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .ultra-foil-border,
+  .svg-spin-slow,
+  .svg-spin-rev,
+  .svg-bell-swing,
+  .svg-sheep-bob,
+  .svg-float-a,
+  .svg-float-b,
+  .svg-sparkle,
+  .reveal-pop {
+    animation: none;
+  }
+}

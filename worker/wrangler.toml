@@ -1,0 +1,27 @@
+name = "hitsuji-omikuji-2027-openai"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[observability]
+enabled = false
+
+[[durable_objects.bindings]]
+name = "OMIKUJI_QUOTA"
+class_name = "QuotaLedger"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["QuotaLedger"]
+
+[vars]
+ALLOWED_ORIGIN = "https://kns3k8642-jpg.github.io"
+OPENAI_IMAGE_MODEL = "gpt-image-2.5-flare"
+OPENAI_IMAGE_QUALITY = "medium"
+OPENAI_IMAGE_SIZE = "1024x1536"
+MAX_TOTAL_GENERATIONS = "500"
+LIVE_ENABLED = "false"
+CLOSES_AT = "2027-02-01T00:00:00+09:00"
+
+# Secrets: OPENAI_API_KEY, QUOTA_HMAC_KEY (32+ random chars), ADMIN_TOKEN (32+ random chars).
+# Never rename the Worker, Durable Object binding, class, namespace or instance.

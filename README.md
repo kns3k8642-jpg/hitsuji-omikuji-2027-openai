@@ -1,0 +1,107 @@
+# ひつじのおみくじ 2027
+
+既存デザイン・15運勢・抽選・100連祈祷・Canvas簡易札・履歴を維持したOpenAI移行版です。
+フロントはGitHub Pages、AIバックエンドはCloudflare Workers + SQLite Durable Objectsを使用します。
+**公開・有料テスト3枚は承認済み。** 公開終了は2027年1月31日いっぱい（2月1日0:00 JST）。認証・Secret設定後に公開します。
+
+## ローカル起動・検証
+
+Node.js 24を使用します。初回はルートで `npm ci --ignore-scripts`、`worker/`でも同じコマンドを実行します。
+`起動.bat` をダブルクリック、または `npm run dev` で http://127.0.0.1:3000 を開きます。終了はCtrl+C。
+既定モックは通信・課金なし。ローカルExpressは画像生成を実行しません。
+
+```sh
+npm test                      # 既存6件
+npm run lint                  # フロント・開発サーバー型チェック
+npm run build                 # フロントとローカルサーバー
+npm run build:static          # Pages向け dist/
+cd worker
+npm run lint                  # Worker型チェック
+npm test                      # workerd + SQLite DO、すべて外部通信モック
+npx wrangler deploy --dry-run # 公開せずパッケージ検証
+```
+
+Workerテストには同梱WranglerのMiniflareを使用します。テスト状態は `worker/work/` 内です。本番カウンターには触れません。
+ローカルWorkerを使う場合は `npx wrangler dev`、フロントに `VITE_API_BASE_URL=http://localhost:8787` を設定し、CORSをローカルoriginへ合わせます。本番Secretをローカルへコピーせずダミー値を使ってください。
+
+## 設定・公開
+
+公開予定：新規リポジトリ `kns3k8642-jpg/hitsuji-omikuji-2027-openai`、公開Pages `/hitsuji-omikuji-2027-openai/`。
+同名既存リポジトリがあれば作成・上書きを止めます。既存おみくじ案件は更新しません。
+
+1. GitHub CLI認証を確認し、公開承認後に新規publicリポジトリへ送ります。PagesはActions方式で有効化します。
+2. `worker/` で `npx wrangler login`。Cloudflare本人アカウントを確認します。
+3. 初回の `npm run deploy` は `LIVE_ENABLED=false` のまま実施。SecretがなくてもAI生成は停止します。
+4. 下記Secretを対話入力で登録します。キーをチャット・ファイル・GitHubに貼り付けないでください。
+
+```sh
+npx wrangler secret put OPENAI_API_KEY
+npx wrangler secret put QUOTA_HMAC_KEY
+npx wrangler secret put ADMIN_TOKEN
+```
+
+`QUOTA_HMAC_KEY` と `ADMIN_TOKEN` はそれぞれ32文字以上の別々のランダム値をパスワード管理アプリで作成・保管します。
+OpenAIはこのアプリ専用Project/APIキーを推奨。API利用の課金設定・画像モデルの利用権限/組織確認はOpenAI側で必要です。
+
+5. 発行されたWorker URLをGitHub Repository variable `VITE_API_BASE_URL`へ設定。Pagesワークフローを手動実行します。
+   Pages自体の期限後削除には通常のGITHUB_TOKENでは権限が足りません。新規repoだけを対象としPages(write)・Administration(write)、2027-02-05以降の有効期限を持つfine-grained PATを作成し、Repository Secret `PAGES_ADMIN_TOKEN` に登録します。他repoへ権限を与えず、終了確認後に失効します。未登録ではアプリ/課金APIの期限停止のみ実施され、Pagesの削除ジョブは失敗します。
+6. 有料テスト承認後、`worker/wrangler.toml` の `LIVE_ENABLED="true"` として再デプロイします。
+7. 承認された3枚をアプリから生成。全体500枠に計上し、usageと日本語の品質を確認。未承認の追加テストや自動再試行はしません。
+
+## 利用制限・データ
+
+- 全体500回、同じブラウザ20回。利用者が別端末へ移る/データを消すと個別識別は変わります（了承済み仕様）。本人認証ではありません。
+- `localStorage` のランダムIDをWorkerでHMAC化。IPも同様にHMAC化し同一接続元6回/分、同一ブラウザ15秒間隔、生成中ロックを実施します。共有回線にも制限が及びます。
+- 同一のDOインスタンスで**API送信前に原子的予約**。API失敗・タイムアウト・応答不明でも枠を戻しません。再送IDは恒久的に拒否し、再デプロイ/再読込でリセットしません。
+- リクエストは運勢キーと4項目の任意入力のみ。プロンプトは既存共通関数をサーバー側で構築。モデル・画質・サイズ・PNG・1枚はサーバー側指定です。
+- OpenAIへのPOSTは1回、180秒で中断、リダイレクト追従なし、再試行なし。中断でもOpenAI側処理や課金が発生する場合があるため返金・枠返却しません。
+- 入力テキストや画像はWorker/DOに保存せず、ログ出力もしません。DOは回数、HMAC識別子、リクエストID、モデル別トークン合計だけを保存します。OpenAI側のデータ取扱いは同社ポリシー・契約に従います。
+- 名前などが画像に描かれれば、端末内画像履歴にも残ります。履歴・図鑑は従来どおりブラウザ内です。
+- 無料機能はAI APIを呼びません。上限後も公開期間内は利用できます。履歴の共有はユーザーが選ぶ共有先へ送られます。
+- CORSはPagesのoriginに限定。CORSを認証として扱いません。匿名公開APIは第三者にも枠を消費され得ますが、サーバー側全体上限は維持されます。
+
+## 管理・停止・キー更新・再デプロイ
+
+`GET /api/status` は全体の予約済み数・残りを公開します。
+`GET /api/admin/status` は `Authorization: Bearer <ADMIN_TOKEN>` が必要です。予約数、応答usage取得数、不明件数、モデル別トークン、既知Flare分の料金計算値を確認できます。
+この金額は返却usageからの算定で、**請求確定額ではありません**。不明分や他モデル料金は含みません。
+実請求は専用Projectを選んだ https://platform.openai.com/usage とBillingを確認します。反映遅延にも注意してください。
+
+PowerShellで管理者トークンを画面に出さず確認する例：
+
+```powershell
+$workerUrl = Read-Host 'Worker URL'
+$adminToken = Read-Host 'ADMIN_TOKEN' -MaskInput
+Invoke-RestMethod "$workerUrl/api/admin/status" -Headers @{Authorization="Bearer $adminToken"}
+# 即時停止（すでに送信した生成は取り消せません）
+Invoke-RestMethod "$workerUrl/api/admin/control" -Method Post -ContentType 'application/json' -Headers @{Authorization="Bearer $adminToken"} -Body '{"enabled":false}'
+# 再開: 同じコマンドで enabled を true に変更。LIVE_ENABLED=true、期限内、残枠が必要です。
+Remove-Variable adminToken
+```
+
+- 強制停止：Cloudflare管理画面で `LIVE_ENABLED=false`、または設定変更後 `worker/` で `npm run deploy`。
+- APIキー更新：`worker/` で `npx wrangler secret put OPENAI_API_KEY`。旧キーをOpenAIで失効。カウンターは維持します。
+- フロント更新：承認済みの変更をGitHubへ反映後、Actions「Publish GitHub Pages」を手動実行。
+- Worker更新：`worker/` で `npm run lint` → `npm test`（関連変更時）→ `npm run deploy`。
+- モデル/画質/サイズ変更：`wrangler.toml` の `OPENAI_IMAGE_*`。サイズ比率を変える場合はプロンプトと表示も要確認。料金単価が違うモデルは管理画面のusageで別途算定します。
+- **Worker名・DOクラス/バインディング/namespace・固定インスタンス名・QUOTA_HMAC_KEYを変更しない。DO削除・移行巻き戻しをしない。** 同じ台帳を継続します。
+- カウンターリセット機能はありません。MAX_TOTAL_GENERATIONSは最大500、0/不正設定では停止します。
+
+公開終了は **2027-02-01 00:00 JST** を予定しています。Workerはサーバー時刻で拒否し、フロントは終了画面へ移ります。
+GitHub Actionsが同時刻以降にPagesを削除しますが、scheduleの遅延・実行失敗やCDNキャッシュで静的サイトの非公開化は遅れる場合があります。期限後の課金API受付はWorkerで遮断します。
+
+## 料金・未確認
+
+初期設定：`gpt-image-2.5-flare` / `medium` / `1024x1536` / PNG / n=1。
+2026-12-31確認の公式単価は100万tokensあたり入力テキスト$5・入力画像$8・出力画像$30。
+公式ガイドの2.5計算器では、このサイズ/画質の出力は343tokens、出力部分$0.01029。入力テキスト分が加算されます。
+入力を仮に2,000〜6,000tokensとすると1枚$0.02029〜$0.04029、3枚$0.06087〜$0.12087、200枚$4.058〜$8.058、500枚$10.145〜$20.145（税/為替別）。実測・上限保証ではありません。
+日本語描画、実tokens、1枚料金、実機の共有操作、公開URLの疎通は未確認です。有料APIは承認後のみ使用します。
+
+公式仕様：
+- https://developers.openai.com/api/docs/models/gpt-image-2.5-flare
+- https://developers.openai.com/api/reference/resources/images/methods/generate
+- https://developers.openai.com/api/docs/guides/image-generation#calculating-costs
+- https://developers.cloudflare.com/durable-objects/platform/pricing/
+
+独自サーバーに保存しないことは、OpenAI側が一切保持しないという意味ではありません。

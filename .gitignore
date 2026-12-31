@@ -1,0 +1,17 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+.dev.vars*
+.wrangler/
+artifacts/
+.aistudio/
+public/assets/aistudio/
+work/
+_zeus_log/
+plans/
+STATUS.md
+server.js
