@@ -127,7 +127,11 @@ export function EncyclopediaSection({
                 </h3>
 
                 <p className="mt-1 text-xs leading-relaxed text-[#586070]">
-                  {discovered ? entry.motif : 'おみくじや100連祈祷で発見すると解放されます'}
+                  {discovered ? entry.motif : (
+                    <a href="#hundred-roll" className="underline decoration-[#586070]/40 underline-offset-4 hover:text-[#b43427]">
+                      100連祈祷で解放できます
+                    </a>
+                  )}
                 </p>
               </div>
 

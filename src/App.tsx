@@ -188,7 +188,7 @@ function OmikujiApp() {
       <Header />
 
       <main>
-        <HeroSection discoveredCount={discoveredKeys.size} totalFortunes={FORTUNE_TABLE.length} />
+        <HeroSection totalFortunes={FORTUNE_TABLE.length} />
 
         <ImageOmikujiSection
           serverStatus={serverStatus}

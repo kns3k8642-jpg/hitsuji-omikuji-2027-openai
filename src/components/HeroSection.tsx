@@ -1,12 +1,10 @@
 interface HeroSectionProps {
-  discoveredCount: number;
   totalFortunes: number;
 }
 
 const HERO_ART = `${import.meta.env.BASE_URL}src/assets/images/hero_sheep_woodblock_1798701758175.jpg`;
 
-export function HeroSection({ discoveredCount, totalFortunes }: HeroSectionProps) {
-  const completion = Math.round((discoveredCount / totalFortunes) * 100);
+export function HeroSection({ totalFortunes }: HeroSectionProps) {
 
   return (
     <section
@@ -40,25 +38,7 @@ export function HeroSection({ discoveredCount, totalFortunes }: HeroSectionProps
 
           </div>
 
-          <dl className="mt-8 grid grid-cols-3 gap-4 border-t border-[#d4c6aa] pt-5 text-[#1b2a47]">
-            <div>
-              <dt className="text-xs text-[#586070]">激レア・レア・特殊</dt>
-              <dd className="mt-0.5 font-serif text-xl font-bold tabular-nums sm:text-2xl">10%</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-[#586070]">通常運勢</dt>
-              <dd className="mt-0.5 font-serif text-xl font-bold tabular-nums sm:text-2xl">90%</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-[#586070]">図鑑コンプリート</dt>
-              <dd className="mt-0.5 font-serif text-xl font-bold tabular-nums sm:text-2xl">
-                {discoveredCount}/{totalFortunes}
-                <span className="ml-1 font-sans text-xs font-medium text-[#586070]">
-                  ({completion}%)
-                </span>
-              </dd>
-            </div>
-          </dl>
+
         </div>
 
         <div className="lg:col-span-5">
