@@ -4,9 +4,8 @@ export function Footer() {
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 sm:px-6 md:flex-row md:items-center md:justify-between">
         <div className="space-y-1.5 text-sm text-[#4c5463]">
           <p className="font-serif text-base font-bold text-[#1b2a47]">ひつじのおみくじ 2027</p>
-          <p className="text-xs font-bold">公開期間：2027年1月31日まで（2月1日 0:00 日本時間に終了）</p>
           <p className="text-xs leading-relaxed">
-            入力された任意テキスト・生成画像を当方のサーバーへ永続保存することはありません。画像履歴（最新30枚）と運勢図鑑はこのブラウザ内のみに保存されます。
+            画像履歴と図鑑は、このブラウザ内に保存されます。
           </p>
         </div>
 

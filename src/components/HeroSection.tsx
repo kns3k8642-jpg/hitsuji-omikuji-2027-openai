@@ -17,6 +17,8 @@ export function HeroSection({ discoveredCount, totalFortunes }: HeroSectionProps
       <div className="grid items-stretch gap-8 lg:grid-cols-12 lg:gap-12">
         <div className="flex flex-col justify-center lg:col-span-7">
           <div className="mb-3 flex flex-wrap items-center gap-2 text-xs font-medium tracking-wider text-[#586070] sm:text-sm">
+            <span>1月31日まで</span>
+            <span aria-hidden="true">·</span>
             <span className="font-serif font-bold text-[#b43427]">令和九年</span>
             <span aria-hidden="true">·</span>
             <span>2027年・未年新春</span>
@@ -25,7 +27,7 @@ export function HeroSection({ discoveredCount, totalFortunes }: HeroSectionProps
           </div>
 
           <p className="mt-4 max-w-[54ch] text-[15px] leading-relaxed text-[#3e4656] sm:text-base">
-            家族や友人、職場のひと遊びに。お名前や趣味をそっと添えれば、木版画風のオリジナルおみくじが完成します。100連祈祷でレアな運勢を探したり、25種の図鑑を集めたりして楽しめます。
+            お名前や趣味をそっと添えて、木版画風のオリジナルおみくじを。何も入力せずに引くこともできます。
           </p>
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
@@ -35,12 +37,7 @@ export function HeroSection({ discoveredCount, totalFortunes }: HeroSectionProps
             >
               画像おみくじを引く
             </a>
-            <a
-              href="#hundred-roll"
-              className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap text-sm font-bold text-[#1b2a47] underline decoration-[#1b2a47]/35 underline-offset-4 transition-colors hover:text-[#b43427] hover:decoration-[#b43427]"
-            >
-              無料の100連祈祷へ
-            </a>
+
           </div>
 
           <dl className="mt-8 grid grid-cols-3 gap-4 border-t border-[#d4c6aa] pt-5 text-[#1b2a47]">

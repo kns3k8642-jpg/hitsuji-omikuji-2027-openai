@@ -69,13 +69,13 @@ export function HundredRollSection({
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-medium tracking-wider text-[#586070]">
-            02. AI通信ゼロ・一気に100回抽選
+            02. 一気に100回抽選
           </p>
           <h2 id="hundred-section-heading" className="mt-0.5 font-serif text-2xl font-bold text-[#1b2a47] sm:text-3xl">
             100連祈祷
           </h2>
           <p className="mt-1.5 max-w-xl text-sm text-[#4e5666]">
-            100回まとめて抽選し、レアな運勢を探せます。気に入った札を選ぶと、再抽選せずにその運勢の画像を生成できます。画像生成ボタンを押すまでAI通信は発生しません。
+            100回まとめて、レアな運勢を探してみましょう。気に入った運勢は、そのまま画像にできます。
           </p>
         </div>
 

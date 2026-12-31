@@ -33,14 +33,7 @@ export function Header() {
           </a>
         </nav>
 
-        <div className="shrink-0">
-          <a
-            href="#image-omikuji"
-            className="inline-flex min-h-[38px] items-center justify-center whitespace-nowrap rounded-lg bg-[#b43427] px-4 py-2 text-xs font-bold tracking-wide text-white transition-colors hover:bg-[#8f2419] sm:text-sm"
-          >
-            おみくじを引く
-          </a>
-        </div>
+
       </div>
     </header>
   );

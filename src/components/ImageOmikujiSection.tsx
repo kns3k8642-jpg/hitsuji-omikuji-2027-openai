@@ -273,7 +273,7 @@ export function ImageOmikujiSection({
           )}
 
           <p className="mt-4 text-xs leading-relaxed text-[#586070]">
-            すべて未入力のままでも引けます。画像生成時は入力情報がOpenAIへ送信され、生成画像内に含まれる場合があります。機密情報や個人を特定できる情報の入力はお控えください。入力テキストは当方サーバーへ保存しません。画像に描かれた情報は端末内の画像履歴に残ります。全体500回・同じブラウザ10回まで（失敗も含む）。別端末やブラウザデータ削除で個別回数は引き継がれません。
+            機密情報は入力しないでください。入力内容は画像生成のためOpenAIに送信されます。
           </p>
 
           <div className="mt-5 space-y-2.5">
@@ -287,9 +287,8 @@ export function ImageOmikujiSection({
             </button>
 
             <p className="text-xs leading-relaxed text-[#586070]" role="status">
-              {liveAvailable && serverStatus ? `全体の画像生成：残り${serverStatus.remaining}/${serverStatus.maxTotal}回` : '画像生成は停止中です。100連祈祷・図鑑・履歴は利用できます。'}
+              {!liveAvailable && '現在、画像生成は利用できません。100連祈祷・図鑑・履歴は楽しめます。'}
               {serverStatus && serverStatus.personalUsed>0 && <span className="block font-bold text-[#1b2a47]">あなたの画像生成：残り{serverStatus.remainingPersonalQuota}回</span>}
-              <span className="block">引くたびにAI画像を1枚生成します。</span>
             </p>
           </div>
 
@@ -433,7 +432,7 @@ export function ImageOmikujiSection({
                 縦長2:3のおみくじ原画がここに現れます
               </p>
               <p className="mt-2 max-w-sm text-xs leading-relaxed text-[#586070]">
-                祈祷中は結果が出る直前まで運勢を伏せています。「画像おみくじを引く」を押すと、抽選とAI画像生成を行います。
+                「画像おみくじを引く」を押して、運勢を見てみましょう。
               </p>
             </div>
           )}
