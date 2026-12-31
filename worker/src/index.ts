@@ -1,6 +1,7 @@
 import { FORTUNE_BY_KEY, isFortuneKey } from '../../src/core/fortunes';
 import { buildOmikujiImagePrompt } from '../../src/core/promptBuilder';
 import { INPUT_LIMITS, sanitizeUserInput } from '../../src/core/sanitize';
+import { PERSONAL_LIMIT } from './quota';
 export { QuotaLedger } from './quota';
 
 export interface Env {
@@ -60,9 +61,11 @@ async function handle(request: Request, env: Env) {
     return reply({ error:'NOT_FOUND' },404);
   }
   if (url.pathname === '/api/status' && request.method === 'GET') {
-    const s = await (await ledger(env,'/status')).json() as { totalUsed:number; enabled:boolean };
-    return reply({ liveEnabled:s.enabled && env.LIVE_ENABLED === 'true' && Boolean(env.OPENAI_API_KEY && env.QUOTA_HMAC_KEY?.length >= 32) && Date.now() < closes && s.totalUsed < max,
-      provider:'openai', model:env.OPENAI_IMAGE_MODEL, totalUsed:s.totalUsed, maxTotal:max, remaining:Math.max(0,max-s.totalUsed) });
+    const client=request.headers.get('X-Client-ID') || '';
+    const clientHash=UUID.test(client) && env.QUOTA_HMAC_KEY?.length>=32 ? await fingerprint(`client:${client}`,env.QUOTA_HMAC_KEY) : undefined;
+    const s=await (await ledger(env,'/status',{clientHash})).json() as {totalUsed:number;enabled:boolean;personalUsed:number;remainingPersonalQuota:number;personalLimit:number};
+    return reply({liveEnabled:s.enabled && env.LIVE_ENABLED==='true' && Boolean(env.OPENAI_API_KEY && env.QUOTA_HMAC_KEY?.length>=32) && Date.now()<closes && s.totalUsed<max && s.personalUsed<PERSONAL_LIMIT,
+      provider:'openai',model:env.OPENAI_IMAGE_MODEL,totalUsed:s.totalUsed,maxTotal:max,remaining:Math.max(0,max-s.totalUsed),personalUsed:s.personalUsed,remainingPersonalQuota:s.remainingPersonalQuota,personalLimit:s.personalLimit});
   }
   if (url.pathname !== '/api/generate-image' || request.method !== 'POST') return reply({ error:'NOT_FOUND' },404);
   if (env.LIVE_ENABLED !== 'true' || !env.OPENAI_API_KEY || !env.QUOTA_HMAC_KEY || env.QUOTA_HMAC_KEY.length < 32 || Date.now() >= closes) return reply({ error:'DISABLED', message:'AI画像生成は停止中です。100連祈祷や図鑑をお楽しみください。' },503);
@@ -79,7 +82,8 @@ async function handle(request: Request, env: Env) {
   const ipHash = await fingerprint(`ip:${request.headers.get('CF-Connecting-IP') || 'local'}`,env.QUOTA_HMAC_KEY);
   const reserved = await ledger(env,'/reserve',{ clientHash, ipHash, requestId });
   if (!reserved.ok) return reserved;
-  const reservation = await reserved.json() as { remaining:number };
+  const reservation = await reserved.json() as {remaining:number;browserRemaining:number;personalUsed:number};
+  const quota={remainingQuota:reservation.remaining,limitQuota:max,remainingPersonalQuota:reservation.browserRemaining,personalUsed:reservation.personalUsed,personalLimit:PERSONAL_LIMIT};
   let usage: unknown = null;
   try {
     const upstream = await fetch('https://api.openai.com/v1/images/generations', {
@@ -88,16 +92,16 @@ async function handle(request: Request, env: Env) {
         output_format:'png', n:1, prompt, safety_identifier:clientHash }),
       signal:AbortSignal.timeout(180_000), redirect:'manual',
     });
-    if (!upstream.ok) return reply({ error:'UPSTREAM_ERROR', message:'生成を完了できませんでした。自動再試行はしません。抽選結果は画面に残ります。' },502);
+    if (!upstream.ok) return reply({...quota,error:'UPSTREAM_ERROR',message:'生成を完了できませんでした。自動再試行はしません。抽選結果は画面に残ります。'},502);
     const data = await upstream.json() as { data?:{ b64_json?:string }[]; usage?:unknown };
     usage = data.usage ?? null;
     const base64Data = data.data?.[0]?.b64_json;
-    if (data.data?.length !== 1 || typeof base64Data !== 'string' || base64Data.length > 30_000_000 || !/^iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$/.test(base64Data) || base64Data.length % 4 !== 0) return reply({ error:'INVALID_RESPONSE', message:'画像応答を確認できませんでした。抽選結果は画面に残ります。' },502);
+    if (data.data?.length !== 1 || typeof base64Data !== 'string' || base64Data.length > 30_000_000 || !/^iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$/.test(base64Data) || base64Data.length % 4 !== 0) return reply({...quota,error:'INVALID_RESPONSE',message:'画像応答を確認できませんでした。抽選結果は画面に残ります。'},502);
     return reply({ ok:true, provider:'openai', isMock:false, fortuneKey:fortune.key, fortuneName:fortune.name,
       probLabel:fortune.probLabel, rarity:fortune.rarity, mimeType:'image/png', base64Data, model:env.OPENAI_IMAGE_MODEL,
-      remainingQuota:reservation.remaining, limitQuota:max });
+      ...quota });
   } catch {
-    return reply({ error:'NETWORK_ERROR', message:'生成結果が不明です。枠は消費済みで、自動再試行はしません。抽選結果は画面に残ります。' },502);
+    return reply({...quota,error:'NETWORK_ERROR',message:'生成結果が不明です。枠は消費済みで、自動再試行はしません。抽選結果は画面に残ります。'},502);
   } finally {
     // Never re-run the paid request or refund on a completion failure.
     try { await ledger(env,'/complete',{ requestId, usage }); } catch { /* remains unknown */ }

@@ -167,7 +167,7 @@ function OmikujiApp() {
     });
   }, [viewedImage]);
 
-  const handleQuotaUpdated = useCallback((remaining: number, limit: number) => {
+  const handleQuotaUpdated = useCallback((remaining: number, limit: number, personalRemaining?:number, personalUsed?:number) => {
     setServerStatus((prev) =>
       prev
         ? {
@@ -175,7 +175,9 @@ function OmikujiApp() {
             remaining,
             maxTotal: limit,
             totalUsed: Math.max(0, limit - remaining),
-            liveEnabled: prev.liveEnabled && remaining > 0,
+            liveEnabled:prev.liveEnabled && remaining>0 && (personalRemaining===undefined||personalRemaining>0),
+            remainingPersonalQuota:personalRemaining ?? prev.remainingPersonalQuota,
+            personalUsed:personalUsed ?? prev.personalUsed,
           }
         : prev
     );

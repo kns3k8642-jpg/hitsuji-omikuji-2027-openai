@@ -1,4 +1,5 @@
 import { reply, settings, type Env } from './index';
+export const PERSONAL_LIMIT = 10;
 interface ModelUsage { requests:number; text:number; image:number; output:number }
 interface Totals { used:number; completed:number; knownUsage:number; text:number; image:number; output:number; enabled:boolean; models?:Record<string,ModelUsage> }
 interface Client { used:number; nextAt:number; pendingUntil:number; pendingRequest?:string }
@@ -11,9 +12,14 @@ export class QuotaLedger {
     const path = new URL(request.url).pathname, { max, closes } = settings(this.env);
     if (path === '/status' || path === '/admin') {
       const t = await this.ctx.storage.get<Totals>('totals') ?? empty();
-      if (path === '/status') return reply({ totalUsed:t.used, enabled:t.enabled });
+      if (path === '/status') {
+        const b = request.method==='POST' ? await request.json() as {clientHash?:string} : {};
+        const c = b.clientHash ? await this.ctx.storage.get<Client>(`client:${b.clientHash}`) : undefined;
+        const personalUsed=c?.used ?? 0;
+        return reply({totalUsed:t.used,enabled:t.enabled,personalUsed,remainingPersonalQuota:Math.max(0,PERSONAL_LIMIT-personalUsed),personalLimit:PERSONAL_LIMIT});
+      }
       const measured = t.models?.['gpt-image-2.5-flare'];
-      return reply({ ...t, remaining:Math.max(0,max-t.used), maxTotal:max, perBrowser:20,
+      return reply({ ...t, remaining:Math.max(0,max-t.used), maxTotal:max, perBrowser:PERSONAL_LIMIT,
         unknownUsageRequests:t.used-t.knownUsage, pendingOrUnrecorded:t.used-t.completed,
         knownUsageEstimatedUsd:measured ? (measured.text*5+measured.image*8+measured.output*30)/1_000_000 : 0,
         unpricedModelRequests:t.knownUsage-(measured?.requests ?? 0),
@@ -31,9 +37,9 @@ export class QuotaLedger {
         const now = Date.now();
         if (!t.enabled || this.env.LIVE_ENABLED !== 'true' || now >= closes) return reply({ error:'DISABLED', message:'画像生成は停止中です。' },503);
         if (await txn.get(`request:${b.requestId}`)) return reply({ error:'DUPLICATE_REQUEST', message:'この生成依頼は受付済みです。再送しません。' },409);
-        if (t.used >= max) return reply({ error:'QUOTA_EXCEEDED', message:'全体の画像生成上限に達しました。無料機能は引き続き利用できます。' },429);
+        if (t.used >= max) return reply({error:'QUOTA_EXCEEDED',message:'全体の画像生成上限に達しました。無料機能は引き続き利用できます。',remainingQuota:0,limitQuota:max},429);
         const c = await txn.get<Client>(`client:${b.clientHash}`) ?? { used:0, nextAt:0, pendingUntil:0 };
-        if (c.used >= 20) return reply({ error:'QUOTA_EXCEEDED', message:'このブラウザの20回分を使い切りました。無料機能をご利用ください。' },429);
+        if (c.used >= PERSONAL_LIMIT) return reply({error:'QUOTA_EXCEEDED',message:'このブラウザの10回分を使い切りました。100連祈祷・図鑑・履歴は利用できます。',remainingQuota:Math.max(0,max-t.used),limitQuota:max,remainingPersonalQuota:0,personalUsed:c.used,personalLimit:PERSONAL_LIMIT},429);
         if (now < c.pendingUntil || now < c.nextAt) return reply({ error:'BUSY', message:'生成中、または連続操作の制限中です。' },429);
         const ip = await txn.get<{ since:number; used:number }>(`rate:${b.ipHash}`) ?? { since:now, used:0 };
         if (now-ip.since >= 60_000) { ip.since=now; ip.used=0; }
@@ -41,7 +47,7 @@ export class QuotaLedger {
         t.used++; c.used++; c.nextAt=now+15_000; c.pendingUntil=now+240_000; c.pendingRequest=b.requestId; ip.used++;
         await txn.put({ totals:t, [`client:${b.clientHash}`]:c, [`rate:${b.ipHash}`]:ip,
           [`request:${b.requestId}`]:{ clientHash:b.clientHash, finished:false, model:this.env.OPENAI_IMAGE_MODEL } satisfies Reservation });
-        return reply({ remaining:Math.max(0,max-t.used), browserRemaining:20-c.used });
+        return reply({remaining:Math.max(0,max-t.used),browserRemaining:Math.max(0,PERSONAL_LIMIT-c.used),personalUsed:c.used});
       }
       if (path === '/complete') {
         const r = await txn.get<Reservation>(`request:${b.requestId}`);

@@ -16,7 +16,7 @@
 - Repo: https://github.com/kns3k8642-jpg/hitsuji-omikuji-2027-openai
 - Worker: https://hitsuji-omikuji-2027-openai.kns-3k8642.workers.dev
 - Images API: gpt-image-2.5-flare / medium / 1024x1536 / PNG / n=1。
-- 全体500回・同じブラウザ20回。API送信前に単一SQLite DOで原子的予約。失敗/不明も枠を戻さない。本人認証はしない仕様（了承済み）。
+- 全体500回・同じブラウザ10回。API送信前に単一SQLite DOで原子的予約。失敗/不明も枠を戻さない。本人認証はしない仕様（了承済み）。
 - DO名/namespace/クラス/インスタンス/HMACキーを変えない。元の3回分も保持。
 - 全3SecretはCloudflareに登録済み。ADMIN_TOKEN/QUOTA_HMAC_KEYの控えはWindows資格情報マネージャー service app-hitsuji-omikuji-2027-openai。
 - APIキー・生IP・入力・生成画像をサーバーログ/永続ストレージに保存しない。DOはHMAC識別子、回数、リクエストID、usage合計のみ。
@@ -34,3 +34,6 @@
 - 移行時の実API3枚成功。合計$0.04429、平均$0.0147633、同程度の入力なら200枚約$2.95/500枚約$7.38（返却usage算定、請求確定額ではない）。
 - 25種版の実画像は追加課金せず未生成。全25プロンプトはモック/構築テストで確認。日本語描画・字数・入力反映には生成の揺れがある。実機共有は未確認。
 - 原本ZIP・素材は保存。旧ソース草稿public/assets/aistudio/は配信・Gitから除外。
+
+- 個人上限は10回へ変更。初回前は個人残数を非表示、1回後から9/8…0を表示。GET statusにも既存ブラウザIDを送り再読み込みで復元。既存DOカウントは維持。
+- 冒頭の「和紙と羊の、ひと笑いする初詣。」見出しは削除。アプリ名はヘッダーに保持。

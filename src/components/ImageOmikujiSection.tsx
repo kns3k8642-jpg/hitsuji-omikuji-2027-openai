@@ -39,7 +39,7 @@ interface ImageOmikujiSectionProps {
   onDiscoverFortune: (fortune: FortuneEntry) => void;
   onHistoryChanged: () => void;
   onOpenLightbox: (payload: LightboxPayload) => void;
-  onQuotaUpdated: (remaining: number, limit: number) => void;
+  onQuotaUpdated: (remaining:number,limit:number,personalRemaining?:number,personalUsed?:number) => void;
 }
 
 export function ImageOmikujiSection({
@@ -89,14 +89,15 @@ export function ImageOmikujiSection({
     try {
       const res = await requestOmikujiImage(fortune, userInput);
 
+      if (typeof res.remainingQuota==='number'||typeof res.remainingPersonalQuota==='number') {
+        onQuotaUpdated(res.remainingQuota ?? serverStatus?.remaining ?? 0,res.limitQuota ?? serverStatus?.maxTotal ?? 500,
+          typeof res.remainingPersonalQuota==='number'?res.remainingPersonalQuota:undefined,res.personalUsed);
+      }
+
       if (!res.ok) {
         onDiscoverFortune(fortune);
         setErrorState({ message: res.message, fortune });
         return;
-      }
-
-      if (typeof res.remainingQuota === 'number' && typeof res.limitQuota === 'number') {
-        onQuotaUpdated(res.remainingQuota, res.limitQuota);
       }
 
       let blob: Blob;
@@ -272,7 +273,7 @@ export function ImageOmikujiSection({
           )}
 
           <p className="mt-4 text-xs leading-relaxed text-[#586070]">
-            すべて未入力のままでも引けます。画像生成時は入力情報がOpenAIへ送信され、生成画像内に含まれる場合があります。機密情報や個人を特定できる情報の入力はお控えください。入力テキストは当方サーバーへ保存しません。画像に描かれた情報は端末内の画像履歴に残ります。全体500回・同じブラウザ20回まで（失敗も含む）。別端末やブラウザデータ削除で個別回数は引き継がれません。
+            すべて未入力のままでも引けます。画像生成時は入力情報がOpenAIへ送信され、生成画像内に含まれる場合があります。機密情報や個人を特定できる情報の入力はお控えください。入力テキストは当方サーバーへ保存しません。画像に描かれた情報は端末内の画像履歴に残ります。全体500回・同じブラウザ10回まで（失敗も含む）。別端末やブラウザデータ削除で個別回数は引き継がれません。
           </p>
 
           <div className="mt-5 space-y-2.5">
@@ -286,7 +287,8 @@ export function ImageOmikujiSection({
             </button>
 
             <p className="text-xs leading-relaxed text-[#586070]" role="status">
-              {liveAvailable && serverStatus ? `画像生成の残り：${serverStatus.remaining}/${serverStatus.maxTotal}回` : '画像生成は停止中です。100連祈祷・図鑑・履歴は利用できます。'}
+              {liveAvailable && serverStatus ? `全体の画像生成：残り${serverStatus.remaining}/${serverStatus.maxTotal}回` : '画像生成は停止中です。100連祈祷・図鑑・履歴は利用できます。'}
+              {serverStatus && serverStatus.personalUsed>0 && <span className="block font-bold text-[#1b2a47]">あなたの画像生成：残り{serverStatus.remainingPersonalQuota}回</span>}
               <span className="block">引くたびにAI画像を1枚生成します。</span>
             </p>
           </div>

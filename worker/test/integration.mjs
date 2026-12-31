@@ -52,12 +52,12 @@ test('same-browser pending lock, permanent idempotency, stop/restart, IP burst l
   } finally { await mf.dispose(); }
 });
 
-test('browser 20-call lifetime limit (test clock advances 61 seconds per read)', async () => {
+test('browser 10-call lifetime limit (test clock advances 61 seconds per read)', async () => {
   const clock="\nlet testNow=Date.parse('2027-01-01T00:00:00Z'); Date.now=()=>testNow+=61000;\n";
   const mf=new Miniflare(options({script:source+clock}));
   try {
     const s=await stub(mf);
-    for(let i=0;i<20;i++) {
+    for(let i=0;i<10;i++) {
       const requestId=randomUUID();
       assert.equal((await post(s,'/reserve',{clientHash:'same',ipHash:'same',requestId})).status,200);
       await post(s,'/complete',{requestId,usage:null});
@@ -77,7 +77,9 @@ test('Worker adapter: fixed payload, PNG/usage, duplicate suppression, validatio
   try {
     const client=randomUUID(),id=randomUUID();
     const response=await mf.dispatchFetch(request(client,id)); assert.equal(response.status,200);
-    const data=await response.json(); assert.equal(data.base64Data,png); assert.equal(data.remainingQuota,499);
+    const data=await response.json(); assert.equal(data.base64Data,png); assert.equal(data.remainingQuota,499); assert.equal(data.remainingPersonalQuota,9); assert.equal(data.personalUsed,1);
+    const ownStatus=await (await mf.dispatchFetch('https://example.test/api/status',{headers:{'X-Client-ID':client}})).json(); assert.equal(ownStatus.personalUsed,1); assert.equal(ownStatus.remainingPersonalQuota,9);
+    const anonymousStatus=await (await mf.dispatchFetch('https://example.test/api/status')).json(); assert.equal(anonymousStatus.personalUsed,0); assert.equal(anonymousStatus.remainingPersonalQuota,10);
     assert.equal((await mf.dispatchFetch(request(client,id))).status,409); assert.equal(calls,1);
     assert.equal((await mf.dispatchFetch(request(randomUUID(),randomUUID(),{fortuneKey:'daikichi',prompt:'evil prompt'}))).status,400);
     assert.equal((await mf.dispatchFetch(request(randomUUID(),randomUUID(),{fortuneKey:'missing'}))).status,400);

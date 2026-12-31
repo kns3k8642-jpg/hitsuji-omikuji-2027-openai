@@ -62,6 +62,9 @@ export interface ImageGenerationResult {
   model?: string;
   remainingQuota?: number | null;
   limitQuota?: number | null;
+  remainingPersonalQuota?: number | null;
+  personalUsed?: number;
+  personalLimit?: number;
 }
 
 export interface ImageGenerationError {
@@ -80,6 +83,9 @@ export interface ImageGenerationError {
   httpStatus?: number;
   remainingQuota?: number | null;
   limitQuota?: number | null;
+  remainingPersonalQuota?: number | null;
+  personalUsed?: number;
+  personalLimit?: number;
 }
 
 export interface ServerStatus {
@@ -89,6 +95,9 @@ export interface ServerStatus {
   totalUsed: number;
   maxTotal: number;
   remaining: number;
+  remainingPersonalQuota: number;
+  personalUsed: number;
+  personalLimit: number;
 }
 
 export interface HistoryRecord {

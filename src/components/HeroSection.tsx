@@ -12,7 +12,7 @@ export function HeroSection({ discoveredCount, totalFortunes }: HeroSectionProps
     <section
       id="top"
       className="mx-auto max-w-6xl px-4 pb-10 pt-8 sm:px-6 md:pb-14 md:pt-12"
-      aria-labelledby="hero-title"
+      aria-label="ひつじのおみくじ 2027"
     >
       <div className="grid items-stretch gap-8 lg:grid-cols-12 lg:gap-12">
         <div className="flex flex-col justify-center lg:col-span-7">
@@ -23,15 +23,6 @@ export function HeroSection({ discoveredCount, totalFortunes }: HeroSectionProps
             <span aria-hidden="true">·</span>
             <span className="tabular-nums">全{totalFortunes}種</span>
           </div>
-
-          <h1
-            id="hero-title"
-            className="font-serif text-[clamp(2.15rem,5vw,3.6rem)] font-extrabold leading-[1.15] tracking-tight text-[#1b2a47]"
-          >
-            和紙と羊の、
-            <br />
-            ひと笑いする初詣。
-          </h1>
 
           <p className="mt-4 max-w-[54ch] text-[15px] leading-relaxed text-[#3e4656] sm:text-base">
             家族や友人、職場のひと遊びに。お名前や趣味をそっと添えれば、木版画風のオリジナルおみくじが完成します。100連祈祷でレアな運勢を探したり、25種の図鑑を集めたりして楽しめます。

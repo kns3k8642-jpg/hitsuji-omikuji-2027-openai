@@ -22,9 +22,11 @@ export function isImageGenerationInFlight(): boolean {
 
 export async function fetchServerStatus(): Promise<ServerStatus | null> {
   try {
+    const clientId=localStorage.getItem('omikuji-2027-client-v1');
     const res = await fetch(`${API_BASE_URL}/api/status`, {
       method: 'GET',
-      headers: { Accept: 'application/json' },
+      headers: {Accept:'application/json',...(clientId?{'X-Client-ID':clientId}:{})},
+      signal: AbortSignal.timeout(10_000),
     });
     if (!res.ok) return null;
     const data = (await res.json()) as Partial<ServerStatus>;
@@ -36,6 +38,9 @@ export async function fetchServerStatus(): Promise<ServerStatus | null> {
       totalUsed: typeof data.totalUsed === 'number' ? data.totalUsed : 0,
       maxTotal: typeof data.maxTotal === 'number' ? data.maxTotal : 500,
       remaining: typeof data.remaining === 'number' ? data.remaining : 0,
+      remainingPersonalQuota:typeof data.remainingPersonalQuota==='number'?data.remainingPersonalQuota:10,
+      personalUsed:typeof data.personalUsed==='number'?data.personalUsed:0,
+      personalLimit:typeof data.personalLimit==='number'?data.personalLimit:10,
     };
   } catch {
     return null;
@@ -137,13 +142,15 @@ export async function requestOmikujiImage(
 
     if (!response.ok) {
       let errMsg: string | undefined;
+      let detail:Partial<ImageGenerationError>={};
       try {
-        const errJson = (await response.json()) as { error?: string; message?: string };
+        const errJson = (await response.json()) as Partial<ImageGenerationError> & {error?:string};
+        detail=errJson;
         errMsg = errJson.message || errJson.error;
       } catch {
         // non-JSON response
       }
-      return mapHttpStatusToError(response.status, errMsg);
+      return {...mapHttpStatusToError(response.status,errMsg),remainingQuota:detail.remainingQuota,limitQuota:detail.limitQuota,remainingPersonalQuota:detail.remainingPersonalQuota,personalUsed:detail.personalUsed,personalLimit:detail.personalLimit};
     }
 
     let json: Partial<ImageGenerationResult>;
@@ -178,12 +185,19 @@ export async function requestOmikujiImage(
       model: json.model,
       remainingQuota: typeof json.remainingQuota === 'number' ? json.remainingQuota : null,
       limitQuota: typeof json.limitQuota === 'number' ? json.limitQuota : null,
+      remainingPersonalQuota:typeof json.remainingPersonalQuota==='number'?json.remainingPersonalQuota:null,
+      personalUsed:json.personalUsed,
+      personalLimit:json.personalLimit,
     };
   } catch {
+    // Synchronize reserved slots after a lost response; this is a status GET, never an image retry.
+    const status=await fetchServerStatus();
     return {
       ok: false,
       code: 'NETWORK_ERROR',
       message: '通信に失敗しました。接続環境をご確認のうえ、抽選結果は画面に残ります（自動再試行はしません）。',
+      remainingQuota:status?.remaining,limitQuota:status?.maxTotal,
+      remainingPersonalQuota:status?.remainingPersonalQuota,personalUsed:status?.personalUsed,personalLimit:status?.personalLimit,
     };
   } finally {
     inFlightRequest = false;
