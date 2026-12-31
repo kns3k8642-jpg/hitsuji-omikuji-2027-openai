@@ -1,10 +1,4 @@
-import { Download } from 'lucide-react';
-
-interface FooterProps {
-  sourceDownloadAvailable: boolean;
-}
-
-export function Footer({ sourceDownloadAvailable }: FooterProps) {
+export function Footer() {
   return (
     <footer className="mt-16 border-t border-[#d4c6aa] bg-[#ede4d0]/55 pb-20 pt-10 md:pb-12">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 sm:px-6 md:flex-row md:items-center md:justify-between">
@@ -20,25 +14,12 @@ export function Footer({ sourceDownloadAvailable }: FooterProps) {
           <a href="#image-omikuji" className="hover:text-[#b43427] hover:underline underline-offset-4">
             画像おみくじ
           </a>
-          <a href="#simple-omikuji" className="hover:text-[#b43427] hover:underline underline-offset-4">
-            簡易おみくじ
-          </a>
           <a href="#hundred-roll" className="hover:text-[#b43427] hover:underline underline-offset-4">
             100連祈祷
           </a>
           <a href="#collection" className="hover:text-[#b43427] hover:underline underline-offset-4">
             図鑑・履歴
           </a>
-          {sourceDownloadAvailable && (
-            <a
-              href="/api/download-source"
-              download="hitsuji-omikuji-2027-source.zip"
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#1b2a47] bg-[#fcf8ee] px-3.5 py-1.5 font-bold text-[#1b2a47] transition-colors hover:bg-[#1b2a47] hover:text-white"
-            >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              ソースZIP
-            </a>
-          )}
         </div>
       </div>
     </footer>

@@ -20,12 +20,6 @@ export function Header() {
             画像おみくじ
           </a>
           <a
-            href="#simple-omikuji"
-            className="whitespace-nowrap shrink-0 transition-colors hover:text-[#1b2a47] hover:underline underline-offset-4"
-          >
-            簡易おみくじ
-          </a>
-          <a
             href="#hundred-roll"
             className="whitespace-nowrap shrink-0 transition-colors hover:text-[#1b2a47] hover:underline underline-offset-4"
           >

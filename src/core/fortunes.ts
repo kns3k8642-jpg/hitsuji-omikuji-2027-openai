@@ -1,214 +1,45 @@
-import type { FortuneEntry, FortuneKey } from '../types/omikuji';
+import type { FortuneEntry, FortuneKey, RarityTier } from '../types/omikuji';
 
-/**
- * 全15種類の共通抽選テーブル（単一の信頼できる定義）。
- * 1〜10,000の一様乱数で確率を厳密に再現する。
- * - 激レア: 0.1 + 0.3 + 0.5 + 0.7 = 1.6% (160)
- * - レア:   1.0 + 1.0 + 1.2 + 1.5 + 1.6 = 6.3% (630)
- * - 特殊:   2.1% (210)
- * - レア・特殊合計: 10.0% (1,000)
- * - 通常:   17 + 28 + 13 + 14 + 18 = 90.0% (9,000)
- * - 合計:   100.0% (10,000)
- */
+// 25種。整数10,000枠で激レア0.7%・レア4.8%・特殊4.5%・通常90%を厳密に表す。
 export const LOTTERY_SCALE = 10_000;
-
-export const FORTUNE_TABLE: ReadonlyArray<FortuneEntry> = Object.freeze([
-  {
-    key: 'singularity',
-    name: '羊界の特異点',
-    rarity: 'ultra',
-    rarityLabel: '激レア',
-    min: 1,
-    max: 10,
-    probPercent: 0.1,
-    probLabel: '0.1%',
-    sealChar: '極',
-    motif: '宇宙の毛糸が集結する時空の奇跡',
-  },
-  {
-    key: 'golden_cloud',
-    name: '黄金のひつじ雲',
-    rarity: 'ultra',
-    rarityLabel: '激レア',
-    min: 11,
-    max: 40,
-    probPercent: 0.3,
-    probLabel: '0.3%',
-    sealChar: '福',
-    motif: '朝陽を浴びて光る黄金の瑞雲',
-  },
-  {
-    key: 'space_sheep',
-    name: '宇宙羊の覚醒',
-    rarity: 'ultra',
-    rarityLabel: '激レア',
-    min: 41,
-    max: 90,
-    probPercent: 0.5,
-    probLabel: '0.5%',
-    sealChar: '宙',
-    motif: '銀河を渡る虹色の星羊',
-  },
-  {
-    key: 'infinite_happiness',
-    name: '幸福の無限増殖',
-    rarity: 'ultra',
-    rarityLabel: '激レア',
-    min: 91,
-    max: 160,
-    probPercent: 0.7,
-    probLabel: '0.7%',
-    sealChar: '満',
-    motif: 'ひと声で福が倍々になる祥瑞',
-  },
-  {
-    key: 'revolution',
-    name: '革命のシンギュラリティ',
-    rarity: 'rare',
-    rarityLabel: 'レア',
-    min: 161,
-    max: 260,
-    probPercent: 1.0,
-    probLabel: '1.0%',
-    sealChar: '革',
-    motif: '常識の眼鏡を外す新しい風',
-  },
-  {
-    key: 'fluffy_revolution',
-    name: 'もふもふ大革命',
-    rarity: 'rare',
-    rarityLabel: 'レア',
-    min: 261,
-    max: 360,
-    probPercent: 1.0,
-    probLabel: '1.0%',
-    sealChar: '和',
-    motif: '堅苦しさを全部ほぐす羊毛の波',
-  },
-  {
-    key: 'miracle_route',
-    name: '奇跡の羊ルート',
-    rarity: 'rare',
-    rarityLabel: 'レア',
-    min: 361,
-    max: 480,
-    probPercent: 1.2,
-    probLabel: '1.2%',
-    sealChar: '道',
-    motif: '寄り道の先に開く秘密の近道',
-  },
-  {
-    key: 'oracle',
-    name: 'ひつじの神託',
-    rarity: 'rare',
-    rarityLabel: 'レア',
-    min: 481,
-    max: 630,
-    probPercent: 1.5,
-    probLabel: '1.5%',
-    sealChar: '託',
-    motif: '朱の鳥居から届くお茶目なお告げ',
-  },
-  {
-    key: 'profit_story',
-    name: '羊だけに、もうけ話',
-    rarity: 'rare',
-    rarityLabel: 'レア',
-    min: 631,
-    max: 790,
-    probPercent: 1.6,
-    probLabel: '1.6%',
-    sealChar: '毛',
-    motif: '毛が湧くほど福も湧く粋な商売運',
-  },
-  {
-    key: 'kedama',
-    name: '毛玉警報',
-    rarity: 'special',
-    rarityLabel: '特殊',
-    min: 791,
-    max: 1000,
-    probPercent: 2.1,
-    probLabel: '2.1%',
-    sealChar: '玉',
-    motif: '絡まりの中から宝が出る愛嬌の一年',
-  },
-  {
-    key: 'daikichi',
-    name: '大吉',
-    rarity: 'normal',
-    rarityLabel: '通常',
-    min: 1001,
-    max: 2700,
-    probPercent: 17,
-    probLabel: '17%',
-    sealChar: '寿',
-    motif: '初日の出と富士に祝福される王道',
-  },
-  {
-    key: 'kichi',
-    name: '吉',
-    rarity: 'normal',
-    rarityLabel: '通常',
-    min: 2701,
-    max: 5500,
-    probPercent: 28,
-    probLabel: '28%',
-    sealChar: '未',
-    motif: '湯気と紅梅のように穏やかな良縁',
-  },
-  {
-    key: 'chukichi',
-    name: '中吉',
-    rarity: 'normal',
-    rarityLabel: '通常',
-    min: 5501,
-    max: 6800,
-    probPercent: 13,
-    probLabel: '13%',
-    sealChar: '羊',
-    motif: '余白に福が舞い込むちょうど良さ',
-  },
-  {
-    key: 'suekichi',
-    name: '末吉',
-    rarity: 'normal',
-    rarityLabel: '通常',
-    min: 6801,
-    max: 8200,
-    probPercent: 14,
-    probLabel: '14%',
-    sealChar: '芽',
-    motif: 'あとから全部つながる伏線回収',
-  },
-  {
-    key: 'kyo',
-    name: '凶',
-    rarity: 'normal',
-    rarityLabel: '通常',
-    min: 8201,
-    max: 10000,
-    probPercent: 18,
-    probLabel: '18%',
-    sealChar: '笑',
-    motif: '最高の持ちネタに育つ伸びしろ印',
-  },
-]);
-
+type Seed = [FortuneKey, string, RarityTier, number, string, string, boolean?];
+const seeds: Seed[] = [
+  ['alpaca', 'まさか、アルパカ!?', 'ultra', 10, '驚', '羊のはずがアルパカ。予想外が大当たりに変わる'],
+  ['golden_fleece', '神話の黄金羊', 'ultra', 10, '金', '伝説から届く、まばゆいほどの幸運'],
+  ['rainbow_cloud', '虹色のひつじ雲', 'ultra', 20, '虹', '見上げた空から気分まで七色に晴れる'],
+  ['starry_pasture', '星降る牧場の奇跡', 'ultra', 30, '星', '静かな牧場に星と特別な出会いが降る'],
+  ['all_sheep_cried', '全羊が泣いた', 'rare', 40, '涙', '壮大な感動の正体は、身近な小さな優しさ'],
+  ['premium_fleece', 'プレミアム羊毛', 'rare', 40, '極', 'いつもの一日が、ひとつ上の手触りになる'],
+  ['clover_meadow', '四つ葉の牧草地', 'rare', 40, '福', '足元の小さな発見が幸運につながる'],
+  ['wolf_howl', 'オオカミ接近中', 'rare', 40, '警', '早めの確認と用心が、思わぬ助けになる', true],
+  ['fluffy_tailwind', 'ふかふかの追い風', 'rare', 50, '風', '肩の力を抜けば物事がやさしく進む'],
+  ['perfect_sunshine', '満点の陽だまり', 'rare', 50, '陽', '温かな余裕が周りにも広がる'],
+  ['lucky_bell', '幸運の鈴音', 'rare', 50, '鈴', '小さな鈴の音と一緒に良い知らせが届く'],
+  ['sheep_oracle', 'ひつじのお告げ', 'rare', 50, '告', '意外なひとことに、今日のヒントが隠れる'],
+  ['wool_day', '極上ウール日和', 'rare', 60, '暖', '心地よさを選ぶと、日常に余裕が生まれる'],
+  ['headwind_hill', '向かい風の丘', 'rare', 60, '耐', '少し踏ん張った先で見晴らしが変わる', true],
+  ['fluffy_alert', 'もふもふ注意報', 'special', 70, '柔', '癒やしが予定外に押し寄せる'],
+  ['escaped_sheep', '脱走ひつじの大冒険', 'special', 70, '旅', 'いつもの柵を越えた先に、思わぬ展開が待つ'],
+  ['lost_lamb', '迷子の子羊', 'special', 70, '迷', '迷った時ほど一呼吸。道しるべはすぐ近くに', true],
+  ['midnight_counting', '真夜中の羊数え', 'special', 80, '夢', '眠れぬ夜のひらめきは、朝の自分へ預けよう'],
+  ['tangled_wool', '毛玉のいたずら', 'special', 80, '玉', '小さな絡まりが、笑える寄り道になる', true],
+  ['sky_shearing', '天空の毛刈り祭', 'special', 80, '空', '余分なものを手放して、ふわりと生まれ変わる'],
+  ['daikichi', '大吉', 'normal', 1700, '寿', '初日の出と富士に祝福される王道'],
+  ['kichi', '吉', 'normal', 2800, '未', '湯気と紅梅のように穏やかな良縁'],
+  ['chukichi', '中吉', 'normal', 1300, '羊', '余白に福が舞い込むちょうど良さ'],
+  ['suekichi', '末吉', 'normal', 1400, '芽', 'あとから全部つながる伏線回収'],
+  ['kyo', '凶', 'normal', 1800, '笑', '最高の持ちネタに育つ伸びしろ印'],
+];
+const labels = { ultra:'激レア', rare:'レア', special:'特殊', normal:'通常' } as const;
+let cursor = 1;
+export const FORTUNE_TABLE: ReadonlyArray<FortuneEntry> = Object.freeze(seeds.map(([key,name,rarity,weight,sealChar,motif,caution]) => {
+  const min=cursor; cursor+=weight;
+  return Object.freeze({key,name,rarity,rarityLabel:labels[rarity],min,max:cursor-1,probPercent:weight/100,probLabel:`${weight/100}%`,sealChar,motif,...(caution?{caution:true}:{})});
+}));
 export const FORTUNE_BY_KEY: Readonly<Record<FortuneKey, FortuneEntry>> = Object.freeze(
-  FORTUNE_TABLE.reduce(
-    (acc, entry) => {
-      acc[entry.key] = entry;
-      return acc;
-    },
-    {} as Record<FortuneKey, FortuneEntry>
-  )
+  Object.fromEntries(FORTUNE_TABLE.map(entry=>[entry.key,entry])) as Record<FortuneKey,FortuneEntry>
 );
-
 export function isFortuneKey(value: unknown): value is FortuneKey {
-  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(FORTUNE_BY_KEY, value);
+  return typeof value==='string' && Object.prototype.hasOwnProperty.call(FORTUNE_BY_KEY,value);
 }
-
-export function isRareOrSpecial(entry: FortuneEntry): boolean {
-  return entry.rarity === 'ultra' || entry.rarity === 'rare' || entry.rarity === 'special';
-}
+export function isRareOrSpecial(entry: FortuneEntry): boolean { return entry.rarity!=='normal'; }

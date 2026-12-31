@@ -12,7 +12,6 @@ import { Header } from './components/Header';
 import { MobileNav } from './components/MobileNav';
 import { HeroSection } from './components/HeroSection';
 import { ImageOmikujiSection, type ActiveImageDisplay } from './components/ImageOmikujiSection';
-import { SimpleOmikujiSection } from './components/SimpleOmikujiSection';
 import { HundredRollSection } from './components/HundredRollSection';
 import { EncyclopediaSection } from './components/EncyclopediaSection';
 import { HistorySection } from './components/HistorySection';
@@ -33,14 +32,12 @@ export default function App() {
 function OmikujiApp() {
   const [discoveredKeys, setDiscoveredKeys] = useState<Set<FortuneKey>>(() => loadDiscoveredKeys());
   const [serverStatus, setServerStatus] = useState<ServerStatus | null>(null);
-  const [sourceDownloadAvailable, setSourceDownloadAvailable] = useState(false);
 
   const [historyRecords, setHistoryRecords] = useState<HistoryRecord[]>([]);
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [viewedImage, setViewedImage] = useState<ActiveImageDisplay | null>(null);
 
   const [pendingImageFortune, setPendingImageFortune] = useState<FortuneEntry | null>(null);
-  const [pendingSimpleFortune, setPendingSimpleFortune] = useState<FortuneEntry | null>(null);
   const [lightboxItem, setLightboxItem] = useState<LightboxPayload | null>(null);
   const [activeSection, setActiveSection] = useState<string>('image-omikuji');
 
@@ -69,14 +66,13 @@ function OmikujiApp() {
     void fetchServerStatus().then((status) => {
       if (status) {
         setServerStatus(status);
-        setSourceDownloadAvailable(false);
       }
     });
   }, [refreshHistory]);
 
   // Track active section for mobile bottom navigation
   useEffect(() => {
-    const ids = ['image-omikuji', 'simple-omikuji', 'hundred-roll', 'collection'];
+    const ids = ['image-omikuji', 'hundred-roll', 'collection'];
     const onScroll = () => {
       const scrollY = window.scrollY + 180;
       let current = 'image-omikuji';
@@ -119,14 +115,11 @@ function OmikujiApp() {
     document.getElementById('image-omikuji')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, []);
 
-  const handleApplyToSimple = useCallback((fortune: FortuneEntry) => {
-    setPendingSimpleFortune(fortune);
-    document.getElementById('simple-omikuji')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, []);
-
   const handleOpenHistoryRecord = useCallback(
     (record: HistoryRecord) => {
-      const fortune = FORTUNE_BY_KEY[record.fortuneKey] ?? FORTUNE_TABLE[11];
+      const template = FORTUNE_BY_KEY[record.fortuneKey] ?? FORTUNE_BY_KEY.kichi;
+      // Preserve historical image titles/probabilities even when their old keys leave the active table.
+      const fortune = {...template, key:record.fortuneKey, name:record.fortuneName, probLabel:record.probLabel, rarity:record.rarity};
       const url = URL.createObjectURL(record.blob);
       handleSetViewedImage({
         blob: record.blob,
@@ -202,30 +195,20 @@ function OmikujiApp() {
           viewedImage={viewedImage}
           onSetViewedImage={handleSetViewedImage}
           onDiscoverFortune={handleDiscoverFortune}
-          onFallbackToSimple={handleApplyToSimple}
           onHistoryChanged={() => void refreshHistory()}
           onOpenLightbox={setLightboxItem}
           onQuotaUpdated={handleQuotaUpdated}
-        />
-
-        <SimpleOmikujiSection
-          externalFortune={pendingSimpleFortune}
-          onConsumeExternalFortune={() => setPendingSimpleFortune(null)}
-          onDiscoverFortune={handleDiscoverFortune}
-          onOpenLightbox={setLightboxItem}
         />
 
         <HundredRollSection
           discoveredKeys={discoveredKeys}
           onDiscoverMany={discoverKeys}
           onApplyToImage={handleApplyToImage}
-          onApplyToSimple={handleApplyToSimple}
         />
 
         <section className="mx-auto max-w-6xl border-t border-[#d4c6aa] px-4 py-10 sm:px-6 md:py-14">
           <EncyclopediaSection
             discoveredKeys={discoveredKeys}
-            onSelectForSimple={handleApplyToSimple}
             onSelectForImage={handleApplyToImage}
           />
 
@@ -240,7 +223,7 @@ function OmikujiApp() {
         </section>
       </main>
 
-      <Footer sourceDownloadAvailable={sourceDownloadAvailable} />
+      <Footer />
       <MobileNav activeSection={activeSection} />
       <LightboxModal item={lightboxItem} onClose={handleCloseLightbox} />
     </div>

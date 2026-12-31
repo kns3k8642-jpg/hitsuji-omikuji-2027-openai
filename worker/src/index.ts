@@ -65,7 +65,7 @@ async function handle(request: Request, env: Env) {
       provider:'openai', model:env.OPENAI_IMAGE_MODEL, totalUsed:s.totalUsed, maxTotal:max, remaining:Math.max(0,max-s.totalUsed) });
   }
   if (url.pathname !== '/api/generate-image' || request.method !== 'POST') return reply({ error:'NOT_FOUND' },404);
-  if (env.LIVE_ENABLED !== 'true' || !env.OPENAI_API_KEY || !env.QUOTA_HMAC_KEY || env.QUOTA_HMAC_KEY.length < 32 || Date.now() >= closes) return reply({ error:'DISABLED', message:'AI画像生成は停止中です。簡易おみくじをご利用ください。' },503);
+  if (env.LIVE_ENABLED !== 'true' || !env.OPENAI_API_KEY || !env.QUOTA_HMAC_KEY || env.QUOTA_HMAC_KEY.length < 32 || Date.now() >= closes) return reply({ error:'DISABLED', message:'AI画像生成は停止中です。100連祈祷や図鑑をお楽しみください。' },503);
   const client = request.headers.get('X-Client-ID') || '', requestId = request.headers.get('Idempotency-Key') || '';
   if (!UUID.test(client) || !UUID.test(requestId)) return reply({ error:'BAD_REQUEST', message:'ブラウザ識別子を確認できません。' },400);
   let body: Record<string, unknown>;
@@ -88,16 +88,16 @@ async function handle(request: Request, env: Env) {
         output_format:'png', n:1, prompt, safety_identifier:clientHash }),
       signal:AbortSignal.timeout(180_000), redirect:'manual',
     });
-    if (!upstream.ok) return reply({ error:'UPSTREAM_ERROR', message:'生成を完了できませんでした。自動再試行はしません。同じ運勢で簡易版をご利用ください。' },502);
+    if (!upstream.ok) return reply({ error:'UPSTREAM_ERROR', message:'生成を完了できませんでした。自動再試行はしません。抽選結果は画面に残ります。' },502);
     const data = await upstream.json() as { data?:{ b64_json?:string }[]; usage?:unknown };
     usage = data.usage ?? null;
     const base64Data = data.data?.[0]?.b64_json;
-    if (data.data?.length !== 1 || typeof base64Data !== 'string' || base64Data.length > 30_000_000 || !/^iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$/.test(base64Data) || base64Data.length % 4 !== 0) return reply({ error:'INVALID_RESPONSE', message:'画像応答を確認できませんでした。簡易版をご利用ください。' },502);
+    if (data.data?.length !== 1 || typeof base64Data !== 'string' || base64Data.length > 30_000_000 || !/^iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$/.test(base64Data) || base64Data.length % 4 !== 0) return reply({ error:'INVALID_RESPONSE', message:'画像応答を確認できませんでした。抽選結果は画面に残ります。' },502);
     return reply({ ok:true, provider:'openai', isMock:false, fortuneKey:fortune.key, fortuneName:fortune.name,
       probLabel:fortune.probLabel, rarity:fortune.rarity, mimeType:'image/png', base64Data, model:env.OPENAI_IMAGE_MODEL,
       remainingQuota:reservation.remaining, limitQuota:max });
   } catch {
-    return reply({ error:'NETWORK_ERROR', message:'生成結果が不明です。枠は消費済みで、自動再試行はしません。簡易版をご利用ください。' },502);
+    return reply({ error:'NETWORK_ERROR', message:'生成結果が不明です。枠は消費済みで、自動再試行はしません。抽選結果は画面に残ります。' },502);
   } finally {
     // Never re-run the paid request or refund on a completion failure.
     try { await ledger(env,'/complete',{ requestId, usage }); } catch { /* remains unknown */ }
@@ -113,7 +113,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null,{ status:origin === allowed ? 204 : 403, headers:cors });
     let response: Response;
     try { response = await handle(request,env); }
-    catch { response = reply({ error:'UNAVAILABLE', message:'設定または通信を確認できません。自動再試行せず簡易版をご利用ください。' },503); }
+    catch { response = reply({ error:'UNAVAILABLE', message:'設定または通信を確認できません。自動再試行せず抽選結果は画面に残ります。' },503); }
     response = new Response(response.body,{ status:response.status, headers:response.headers });
     for (const [k,v] of Object.entries(cors)) response.headers.set(k,v);
     return response;

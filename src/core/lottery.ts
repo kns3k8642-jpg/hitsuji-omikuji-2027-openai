@@ -1,5 +1,5 @@
 import type { FortuneEntry, FortuneKey } from '../types/omikuji';
-import { FORTUNE_TABLE, LOTTERY_SCALE } from './fortunes';
+import { FORTUNE_BY_KEY, FORTUNE_TABLE, LOTTERY_SCALE } from './fortunes';
 
 /**
  * 1〜10,000の偏りない一様乱数を返す。
@@ -37,7 +37,7 @@ export function resolveFortuneFromRoll(rollNumber: number): FortuneEntry {
       return entry;
     }
   }
-  return FORTUNE_TABLE[11]; // 吉（安全フォールバック）
+  return FORTUNE_BY_KEY.kichi;
 }
 
 export function rollFortune(rngOverride?: () => number): FortuneEntry {

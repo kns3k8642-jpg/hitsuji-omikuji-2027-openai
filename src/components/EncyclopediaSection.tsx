@@ -9,13 +9,11 @@ const TIER_ART: Record<string, string> = {
 
 interface EncyclopediaSectionProps {
   discoveredKeys: Set<FortuneKey>;
-  onSelectForSimple: (fortune: FortuneEntry) => void;
   onSelectForImage: (fortune: FortuneEntry) => void;
 }
 
 export function EncyclopediaSection({
   discoveredKeys,
-  onSelectForSimple,
   onSelectForImage,
 }: EncyclopediaSectionProps) {
   const count = discoveredKeys.size;
@@ -26,7 +24,7 @@ export function EncyclopediaSection({
     <div id="collection" className="scroll-mt-20">
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-medium tracking-wider text-[#586070]">04. コレクション</p>
+          <p className="text-xs font-medium tracking-wider text-[#586070]">03. コレクション</p>
           <h2 className="mt-0.5 font-serif text-2xl font-bold text-[#1b2a47] sm:text-3xl">
             運勢図鑑
           </h2>
@@ -52,18 +50,18 @@ export function EncyclopediaSection({
         {[
           {
             key: 'ultra',
-            title: '激レア · 1.6%',
-            desc: '羊界の特異点など4種。金箔と星雲の特別意匠。',
+            title: '激レア · 0.7%',
+            desc: 'まさか、アルパカ!? など4種。驚きと伝説の特別意匠。',
           },
           {
             key: 'rare',
-            title: 'レア · 6.3%',
-            desc: 'もふもふ大革命など5種。独自の世界観と躍動感。',
+            title: 'レア · 4.8%',
+            desc: '全羊が泣いた、プレミアム羊毛など10種。',
           },
           {
             key: 'special',
-            title: '特殊 · 2.1%',
-            desc: '毛玉警報。吉凶では測れない愛嬌と笑いの一年。',
+            title: '特殊 · 4.5%',
+            desc: 'もふもふ注意報など6種。ひとクセある展開。',
           },
         ].map((tier) => (
           <div
@@ -125,7 +123,7 @@ export function EncyclopediaSection({
                     discovered ? 'text-[#1b2a47]' : 'tracking-widest text-[#7c7669]'
                   }`}
                 >
-                  {discovered ? entry.name : '？？？'}
+                  {discovered ? entry.name : '？？？'}{discovered && entry.caution ? ' ⚠' : ''}
                 </h3>
 
                 <p className="mt-1 text-xs leading-relaxed text-[#586070]">
@@ -135,13 +133,6 @@ export function EncyclopediaSection({
 
               {discovered && (
                 <div className="mt-4 flex gap-2 border-t border-[#d4c6aa]/60 pt-3">
-                  <button
-                    type="button"
-                    onClick={() => onSelectForSimple(entry)}
-                    className="min-h-[36px] flex-1 rounded-lg border border-[#1b2a47]/35 bg-white px-2.5 text-xs font-bold text-[#1b2a47] transition-colors hover:bg-[#1b2a47] hover:text-white"
-                  >
-                    簡易札
-                  </button>
                   <button
                     type="button"
                     onClick={() => onSelectForImage(entry)}

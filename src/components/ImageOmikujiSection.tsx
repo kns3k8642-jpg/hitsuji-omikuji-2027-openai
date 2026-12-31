@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Download, RotateCcw, Share2, ZoomIn } from 'lucide-react';
 import type {
   FortuneEntry,
-  ImageGenerationMode,
   ServerStatus,
   UserOmikujiInput,
 } from '../types/omikuji';
@@ -38,7 +37,6 @@ interface ImageOmikujiSectionProps {
   viewedImage: ActiveImageDisplay | null;
   onSetViewedImage: (img: ActiveImageDisplay | null) => void;
   onDiscoverFortune: (fortune: FortuneEntry) => void;
-  onFallbackToSimple: (fortune: FortuneEntry) => void;
   onHistoryChanged: () => void;
   onOpenLightbox: (payload: LightboxPayload) => void;
   onQuotaUpdated: (remaining: number, limit: number) => void;
@@ -51,7 +49,6 @@ export function ImageOmikujiSection({
   viewedImage,
   onSetViewedImage,
   onDiscoverFortune,
-  onFallbackToSimple,
   onHistoryChanged,
   onOpenLightbox,
   onQuotaUpdated,
@@ -62,7 +59,6 @@ export function ImageOmikujiSection({
   const [note, setNote] = useState('');
   const [clearNotice, setClearNotice] = useState('');
 
-  const [mode, setMode] = useState<ImageGenerationMode>('mock');
   const [isGenerating, setIsGenerating] = useState(false);
   const [errorState, setErrorState] = useState<{ message: string; fortune: FortuneEntry } | null>(null);
   const [forcedLabel, setForcedLabel] = useState<FortuneEntry | null>(null);
@@ -70,7 +66,7 @@ export function ImageOmikujiSection({
   const clearTimerRef = useRef<number | null>(null);
   const lockedRef = useRef(false);
 
-  // サーバーでAI生成キーが有効なら案内表示（既定はAPIを消費しないモックモードのまま安全起動）
+  // サーバー側の停止・全体上限を反映する。
   const liveAvailable = Boolean(serverStatus?.liveEnabled);
 
   useEffect(() => {
@@ -79,7 +75,7 @@ export function ImageOmikujiSection({
     };
   }, []);
 
-  const runGeneration = async (forcedFortune: FortuneEntry | null, simulateFailure = false) => {
+  const runGeneration = async (forcedFortune: FortuneEntry | null) => {
     if (lockedRef.current) return;
     lockedRef.current = true;
 
@@ -91,13 +87,10 @@ export function ImageOmikujiSection({
 
     const userInput: UserOmikujiInput = { name, petName, hobby, note };
     try {
-      const effectiveMode: ImageGenerationMode =
-        mode === 'live' && !liveAvailable && !simulateFailure ? 'live' : mode;
-      const res = await requestOmikujiImage(fortune, userInput, effectiveMode, {
-        simulateFailure,
-      });
+      const res = await requestOmikujiImage(fortune, userInput);
 
       if (!res.ok) {
+        onDiscoverFortune(fortune);
         setErrorState({ message: res.message, fortune });
         return;
       }
@@ -111,7 +104,7 @@ export function ImageOmikujiSection({
         blob = decodeBase64ToBlob(res.base64Data, res.mimeType);
       } catch {
         setErrorState({
-          message: '画像データの形式を確認できませんでした。同じ運勢のまま簡易おみくじで表示できます。',
+          message: '画像データの形式を確認できませんでした。抽選結果は画面に残ります。',
           fortune,
         });
         return;
@@ -187,37 +180,6 @@ export function ImageOmikujiSection({
           </h2>
         </div>
 
-        {/* 機能するモード切替タブ（モック / AI生成） */}
-        <div
-          role="group"
-          aria-label="生成モード切替"
-          className="inline-flex w-fit items-center gap-1 rounded-xl border border-[#d4c6aa] bg-[#ede4d0] p-1"
-        >
-          <button
-            type="button"
-            onClick={() => setMode('mock')}
-            aria-pressed={mode === 'mock'}
-            className={`min-h-[36px] whitespace-nowrap rounded-lg px-3.5 text-xs font-bold transition-colors ${
-              mode === 'mock'
-                ? 'bg-[#fcf8ee] text-[#1b2a47] shadow-sm'
-                : 'text-[#586070] hover:text-[#1b2a47]'
-            }`}
-          >
-            モック試作
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode('live')}
-            aria-pressed={mode === 'live'}
-            className={`min-h-[36px] whitespace-nowrap rounded-lg px-3.5 text-xs font-bold transition-colors ${
-              mode === 'live'
-                ? 'bg-[#1b2a47] text-white shadow-sm'
-                : 'text-[#586070] hover:text-[#1b2a47]'
-            }`}
-          >
-            AI画像生成
-          </button>
-        </div>
       </div>
 
       <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
@@ -310,38 +272,23 @@ export function ImageOmikujiSection({
           )}
 
           <p className="mt-4 text-xs leading-relaxed text-[#586070]">
-            すべて未入力のままでも引けます。AI画像生成モードでは入力情報がOpenAIへ送信され、生成画像内に含まれる場合があります。機密情報や個人を特定できる情報の入力はお控えください。入力テキストは当方サーバーへ保存しません。画像に描かれた情報は端末内の画像履歴に残ります。全体500回・同じブラウザ20回まで（失敗も含む）。別端末やブラウザデータ削除で個別回数は引き継がれません。
+            すべて未入力のままでも引けます。画像生成時は入力情報がOpenAIへ送信され、生成画像内に含まれる場合があります。機密情報や個人を特定できる情報の入力はお控えください。入力テキストは当方サーバーへ保存しません。画像に描かれた情報は端末内の画像履歴に残ります。全体500回・同じブラウザ20回まで（失敗も含む）。別端末やブラウザデータ削除で個別回数は引き継がれません。
           </p>
 
           <div className="mt-5 space-y-2.5">
             <button
               type="button"
-              disabled={isGenerating}
+              disabled={isGenerating || !liveAvailable}
               onClick={() => void runGeneration(null)}
               className="inline-flex min-h-[52px] w-full items-center justify-center rounded-xl bg-[#b43427] px-5 text-base font-bold tracking-wide text-white shadow-sm transition-colors hover:bg-[#8f2419] disabled:cursor-not-allowed disabled:opacity-55"
             >
               {isGenerating ? '祈祷して生成中…' : '画像おみくじを引く'}
             </button>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#586070]">
-              <span>
-                {mode === 'mock'
-                  ? '現在：モック試作（API消費なし・試作印付き）'
-                  : liveAvailable && serverStatus
-                  ? `現在：AI画像生成（残り ${serverStatus.remaining}/${serverStatus.maxTotal} 回）`
-                  : '現在：AI画像生成は停止中です（無料機能は利用できます）'}
-              </span>
-              {mode === 'mock' && (
-                <button
-                  type="button"
-                  disabled={isGenerating}
-                  onClick={() => void runGeneration(null, true)}
-                  className="font-medium text-[#1b2a47] underline decoration-[#1b2a47]/35 underline-offset-2 hover:text-[#b43427] disabled:opacity-50"
-                >
-                  失敗時の代替を確認
-                </button>
-              )}
-            </div>
+            <p className="text-xs leading-relaxed text-[#586070]" role="status">
+              {liveAvailable && serverStatus ? `画像生成の残り：${serverStatus.remaining}/${serverStatus.maxTotal}回` : '画像生成は停止中です。100連祈祷・図鑑・履歴は利用できます。'}
+              <span className="block">引くたびにAI画像を1枚生成します。</span>
+            </p>
           </div>
 
           {errorState && (
@@ -351,13 +298,7 @@ export function ImageOmikujiSection({
             >
               <p className="font-bold">画像を生成できませんでした</p>
               <p className="mt-1 leading-relaxed">{errorState.message}</p>
-              <button
-                type="button"
-                onClick={() => onFallbackToSimple(errorState.fortune)}
-                className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[#b43427] bg-white px-4 text-sm font-bold text-[#b43427] transition-colors hover:bg-[#f9e3df]"
-              >
-                運勢を変えずに「{errorState.fortune.name}」を簡易おみくじで表示
-              </button>
+              <p className="mt-3 font-bold">抽選結果：{errorState.fortune.name}（確率 {errorState.fortune.probLabel}）</p><p className="mt-1 text-xs">自動再試行は行いません。画像履歴・図鑑・100連祈祷は利用できます。</p>
             </div>
           )}
         </div>
@@ -393,7 +334,7 @@ export function ImageOmikujiSection({
                   </div>
                   <p className="text-xs font-medium text-[#586070] tabular-nums">
                     {viewedImage.fortune.rarityLabel} · 確率 {viewedImage.fortune.probLabel}
-                    {viewedImage.isMock ? ' · モック試作' : ''}
+                    {viewedImage.isMock ? ' · 過去の試作' : ''}
                     {viewedImage.fromHistory ? ' · 履歴から表示' : ''}
                   </p>
                 </div>
@@ -406,7 +347,7 @@ export function ImageOmikujiSection({
                         blob: viewedImage.blob,
                         mimeType: viewedImage.mimeType,
                         title: `${viewedImage.fortune.name}（確率 ${viewedImage.fortune.probLabel}${
-                          viewedImage.isMock ? '・モック試作' : ''
+                          viewedImage.isMock ? '・過去の試作' : ''
                         }）`,
                         filename,
                         url: viewedImage.url,
@@ -429,7 +370,7 @@ export function ImageOmikujiSection({
                         blob: viewedImage.blob,
                         mimeType: viewedImage.mimeType,
                         title: `${viewedImage.fortune.name}（確率 ${viewedImage.fortune.probLabel}${
-                          viewedImage.isMock ? '・モック試作' : ''
+                          viewedImage.isMock ? '・過去の試作' : ''
                         }）`,
                         filename,
                         url: viewedImage.url,
@@ -490,7 +431,7 @@ export function ImageOmikujiSection({
                 縦長2:3のおみくじ原画がここに現れます
               </p>
               <p className="mt-2 max-w-sm text-xs leading-relaxed text-[#586070]">
-                祈祷中は結果が出る直前まで運勢を伏せています。まずはAPIを消費しない「モック試作」で気軽に動きをお試しいただけます。
+                祈祷中は結果が出る直前まで運勢を伏せています。「画像おみくじを引く」を押すと、抽選とAI画像生成を行います。
               </p>
             </div>
           )}

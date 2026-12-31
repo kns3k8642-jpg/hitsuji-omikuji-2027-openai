@@ -60,7 +60,7 @@ export function HistorySection({
     <div className="mt-12 border-t border-[#d4c6aa] pt-10">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-medium tracking-wider text-[#586070]">05. ブラウザ内保存</p>
+          <p className="text-xs font-medium tracking-wider text-[#586070]">04. ブラウザ内保存</p>
           <h2 className="mt-0.5 font-serif text-2xl font-bold text-[#1b2a47]">
             画像履歴
             <span className="ml-2 font-sans text-sm font-medium text-[#586070] tabular-nums">

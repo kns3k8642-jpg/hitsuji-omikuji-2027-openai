@@ -34,7 +34,7 @@ export function HeroSection({ discoveredCount, totalFortunes }: HeroSectionProps
           </h1>
 
           <p className="mt-4 max-w-[54ch] text-[15px] leading-relaxed text-[#3e4656] sm:text-base">
-            家族や友人、職場のひと遊びに。お名前や趣味をそっと添えれば、木版画風のオリジナルおみくじが完成します。AIを使わない簡易おみくじや100連祈祷、運勢図鑑もそのまま楽しめます。
+            家族や友人、職場のひと遊びに。お名前や趣味をそっと添えれば、木版画風のオリジナルおみくじが完成します。100連祈祷でレアな運勢を探したり、25種の図鑑を集めたりして楽しめます。
           </p>
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
@@ -45,10 +45,10 @@ export function HeroSection({ discoveredCount, totalFortunes }: HeroSectionProps
               画像おみくじを引く
             </a>
             <a
-              href="#simple-omikuji"
+              href="#hundred-roll"
               className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap text-sm font-bold text-[#1b2a47] underline decoration-[#1b2a47]/35 underline-offset-4 transition-colors hover:text-[#b43427] hover:decoration-[#b43427]"
             >
-              通信なしの簡易おみくじへ
+              無料の100連祈祷へ
             </a>
           </div>
 

@@ -17,14 +17,12 @@ interface HundredRollSectionProps {
   discoveredKeys: Set<FortuneKey>;
   onDiscoverMany: (keys: FortuneKey[]) => void;
   onApplyToImage: (fortune: FortuneEntry) => void;
-  onApplyToSimple: (fortune: FortuneEntry) => void;
 }
 
 export function HundredRollSection({
   discoveredKeys,
   onDiscoverMany,
   onApplyToImage,
-  onApplyToSimple,
 }: HundredRollSectionProps) {
   const [isPraying, setIsPraying] = useState(false);
   const [result, setResult] = useState<HundredRollResult | null>(null);
@@ -71,13 +69,13 @@ export function HundredRollSection({
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-medium tracking-wider text-[#586070]">
-            03. AI通信ゼロ・一気に100回抽選
+            02. AI通信ゼロ・一気に100回抽選
           </p>
           <h2 id="hundred-section-heading" className="mt-0.5 font-serif text-2xl font-bold text-[#1b2a47] sm:text-3xl">
             100連祈祷
           </h2>
           <p className="mt-1.5 max-w-xl text-sm text-[#4e5666]">
-            100回まとめて抽選し、レアな運勢を探せます。気に入った札を選ぶと、再抽選せずに画像おみくじや簡易おみくじとして開けます。
+            100回まとめて抽選し、レアな運勢を探せます。気に入った札を選ぶと、再抽選せずにその運勢の画像を生成できます。画像生成ボタンを押すまでAI通信は発生しません。
           </p>
         </div>
 
@@ -123,22 +121,15 @@ export function HundredRollSection({
             >
               再抽選せず画像おみくじで生成
             </button>
-            <button
-              type="button"
-              onClick={() => onApplyToSimple(selected.fortune)}
-              className="min-h-[44px] whitespace-nowrap rounded-xl bg-[#1b2a47] px-5 text-sm font-bold text-white transition-colors hover:bg-[#111c33]"
-            >
-              簡易札に適用
-            </button>
           </div>
         </div>
       )}
 
       <div className="mt-6 grid items-start gap-8 lg:grid-cols-12">
-        {/* 集計テーブル（全15種） */}
+        {/* 集計テーブル（全25種） */}
         <div className="overflow-hidden rounded-2xl border border-[#d4c6aa] bg-[#fcf8ee] lg:col-span-5">
           <div className="flex items-center justify-between border-b border-[#e5d9bf] bg-[#ede4d0]/70 px-4 py-3 text-xs font-bold text-[#1b2a47]">
-            <span>全15種の集計</span>
+            <span>全25種の集計</span>
             {result && (
               <span className="tabular-nums text-[#586070]">
                 激レア{result.ultraCount} · レア{result.rareCount} · 特殊{result.specialCount} · 通常{result.normalCount}
@@ -280,7 +271,7 @@ export function HundredRollSection({
                 百枚の札を一気に開きましょう
               </p>
               <p className="mt-2 max-w-sm text-xs leading-relaxed text-[#586070]">
-                激レア4種（合計1.6%）・レア5種（合計6.3%）・毛玉警報（2.1%）がどこに潜んでいるか探して、お気に入りの札だけ画像化できます。
+                激レア4種（合計0.7%）・レア10種（合計4.8%）・特殊6種（合計4.5%）がどこに潜んでいるか探して、お気に入りの札だけ画像化できます。
               </p>
             </div>
           )}

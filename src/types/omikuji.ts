@@ -1,21 +1,12 @@
 export type RarityTier = 'ultra' | 'rare' | 'special' | 'normal';
 
 export type FortuneKey =
-  | 'singularity'
-  | 'golden_cloud'
-  | 'space_sheep'
-  | 'infinite_happiness'
-  | 'revolution'
-  | 'fluffy_revolution'
-  | 'miracle_route'
-  | 'oracle'
-  | 'profit_story'
-  | 'kedama'
-  | 'daikichi'
-  | 'kichi'
-  | 'chukichi'
-  | 'suekichi'
-  | 'kyo';
+  | 'alpaca' | 'golden_fleece' | 'rainbow_cloud' | 'starry_pasture'
+  | 'all_sheep_cried' | 'premium_fleece' | 'clover_meadow' | 'wolf_howl'
+  | 'fluffy_tailwind' | 'perfect_sunshine' | 'lucky_bell' | 'sheep_oracle'
+  | 'wool_day' | 'headwind_hill' | 'fluffy_alert' | 'escaped_sheep'
+  | 'lost_lamb' | 'midnight_counting' | 'tangled_wool' | 'sky_shearing'
+  | 'daikichi' | 'kichi' | 'chukichi' | 'suekichi' | 'kyo';
 
 export interface FortuneEntry {
   key: FortuneKey;
@@ -30,10 +21,11 @@ export interface FortuneEntry {
   probPercent: number;
   /** 表示用確率ラベル */
   probLabel: string;
-  /** 簡易おみくじ・装飾用の朱印文字（1文字） */
+  /** 装飾用の朱印文字（1文字） */
   sealChar: string;
   /** 短い世界観タグ（図鑑の副題） */
   motif: string;
+  caution?: boolean;
 }
 
 export interface UserOmikujiInput {
@@ -43,13 +35,6 @@ export interface UserOmikujiInput {
   note?: string;
 }
 
-export interface SimpleCardContent {
-  text: string;
-  item: string;
-  action: string;
-}
-
-export type ImageGenerationMode = 'mock' | 'live';
 
 /**
  * サーバー側（Express / Cloudflare Workers）へ送る共通リクエスト形式。
@@ -62,11 +47,11 @@ export interface ImageGenerationRequest {
 
 /**
  * 画像生成APIからのレスポンスをアプリ内部で統一的に扱う共通形式。
- * Gemini / OpenAI / Mock のいずれも必ずこの型へ変換する。
+ * OpenAIの応答をこの型へ変換する。
  */
 export interface ImageGenerationResult {
   ok: true;
-  provider: 'gemini' | 'openai' | 'mock';
+  provider: 'openai';
   isMock: boolean;
   fortuneKey: FortuneKey;
   fortuneName: string;
@@ -99,7 +84,7 @@ export interface ImageGenerationError {
 
 export interface ServerStatus {
   liveEnabled: boolean;
-  provider: 'gemini' | 'openai' | 'unconfigured';
+  provider: 'openai' | 'unconfigured';
   model: string;
   totalUsed: number;
   maxTotal: number;

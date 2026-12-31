@@ -8,7 +8,7 @@ export default defineConfig(() => {
   return {
     base: process.env.VITE_BASE_PATH || '/',
     // AI Studio attached a previous source draft under public/. It is reference material, not a site asset.
-    publicDir: false,
+    publicDir: false as const,
     plugins: [
       react(),
       tailwindcss(),

@@ -1,14 +1,12 @@
 import type {
   FortuneEntry,
   ImageGenerationError,
-  ImageGenerationMode,
   ImageGenerationRequest,
   ImageGenerationResult,
   ServerStatus,
   UserOmikujiInput,
 } from '../types/omikuji';
 import { isAllowedImageMime, sanitizeUserInput } from '../core/sanitize';
-import { generateMockOmikujiImage } from './mockImageGenerator';
 
 /**
  * 公開時は VITE_API_BASE_URL に Cloudflare Workers のURLを設定する。
@@ -53,7 +51,7 @@ function mapHttpStatusToError(status: number, serverMessage?: string): ImageGene
       httpStatus: status,
       message:
         serverMessage ||
-        '現在、画像生成の利用上限または混雑のため一時的に停止しています。時間をおくか簡易おみくじをお楽しみください。',
+        '現在、画像生成の利用上限または混雑のため一時的に停止しています。100連抽選や図鑑は引き続き利用できます。',
     };
   }
   if (status === 401 || status === 403) {
@@ -63,7 +61,7 @@ function mapHttpStatusToError(status: number, serverMessage?: string): ImageGene
       httpStatus: status,
       message:
         serverMessage ||
-        '画像生成サービスの認証を確認できませんでした。簡易おみくじは引き続きご利用いただけます。',
+        '画像生成サービスの認証を確認できませんでした。100連抽選や図鑑は引き続き利用できます。',
     };
   }
   if (status === 400) {
@@ -79,7 +77,7 @@ function mapHttpStatusToError(status: number, serverMessage?: string): ImageGene
       ok: false,
       code: 'DISABLED',
       httpStatus: status,
-      message: serverMessage || '現在AI画像生成は停止中です。モック試作または簡易おみくじをご利用ください。',
+      message: serverMessage || '現在AI画像生成は停止中です。100連抽選や図鑑をお楽しみください。',
     };
   }
   return {
@@ -99,9 +97,7 @@ function mapHttpStatusToError(status: number, serverMessage?: string): ImageGene
  */
 export async function requestOmikujiImage(
   fortune: FortuneEntry,
-  rawInput: UserOmikujiInput,
-  mode: ImageGenerationMode,
-  options?: { simulateFailure?: boolean }
+  rawInput: UserOmikujiInput
 ): Promise<ImageGenerationResult | ImageGenerationError> {
   if (inFlightRequest) {
     return {
@@ -113,21 +109,7 @@ export async function requestOmikujiImage(
 
   inFlightRequest = true;
   try {
-    if (options?.simulateFailure) {
-      await new Promise((resolve) => setTimeout(resolve, 650));
-      return {
-        ok: false,
-        code: 'SERVER_ERROR',
-        httpStatus: 503,
-        message: '（失敗テスト）画像生成に失敗しました。自動再試行は行いません。同じ運勢のまま簡易おみくじで表示できます。',
-      };
-    }
-
     const userInput = sanitizeUserInput(rawInput);
-
-    if (mode === 'mock') {
-      return await generateMockOmikujiImage(fortune, userInput, 1200);
-    }
 
     const body: ImageGenerationRequest = {
       fortuneKey: fortune.key,
@@ -201,7 +183,7 @@ export async function requestOmikujiImage(
     return {
       ok: false,
       code: 'NETWORK_ERROR',
-      message: '通信に失敗しました。接続環境をご確認のうえ、必要なら簡易おみくじをご利用ください（自動再試行はしません）。',
+      message: '通信に失敗しました。接続環境をご確認のうえ、抽選結果は画面に残ります（自動再試行はしません）。',
     };
   } finally {
     inFlightRequest = false;
