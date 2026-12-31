@@ -14,7 +14,7 @@
 ## 重要な確定判断
 - ユーザー回答：500回（テストを含む）、ブラウザごと20回。データ削除・別端末による回避は許容。
 - 失敗/不明も枠消費。実請求はOpenAIダッシュボード、応答usage算定値と区別。
-- 初期LIVE_ENABLED=false。Worker公開済み、管理者停止もenabled=false。Cloudflareはdevice認証で利用可能。HMAC/ADMINは登録済み、OpenAI Secretは本人入力待ち。公開先/public範囲・有料3枚テストは承認済み。
+- LIVE_ENABLED=true。Worker/全3Secret公開設定済み。Cloudflareはdevice認証で利用可能。承認済み実API3枚が成功し、全体枠は残り497。
 - 公開終了2027-02-01 0:00 JSTに確定（1月31日いっぱい）。
 - GitHub CLIはkns3k8642-jpg認証済み。新規repo候補hitsuji-omikuji-2027-openai。同名は作成直前に再確認。
 
@@ -31,5 +31,8 @@
 - Pages: https://kns3k8642-jpg.github.io/hitsuji-omikuji-2027-openai/
 - Worker: https://hitsuji-omikuji-2027-openai.kns-3k8642.workers.dev
 - PagesのVITE_API_BASE_URLは設定済み、Actions 52928658720成功。
-- 管理API200・全体500/未使用を確認。OPENAI_API_KEY待ちで有料API0回。
+- 管理API200。実API3枚成功・残り497を確認。
 - ADMIN_TOKEN/QUOTA_HMAC_KEYの控えはWindows資格情報マネージャー(service app-hitsuji-omikuji-2027-openai)。取得・管理例はREADME。値は公開していない。
+
+- 終了ジョブは追加PAT不要へ変更。標準GITHUB_TOKENで期限後に終了ページのみデプロイし、元アプリ/画像の配信を終了。Pages設定・公開repoは残る。
+- 実測usage算定: 3枚合計$0.04429、平均$0.0147633、200枚約$2.95、500枚約$7.38。請求確定額とは区別。4枚目以降の有料テストは行わない。

@@ -2,7 +2,7 @@
 
 既存デザイン・15運勢・抽選・100連祈祷・Canvas簡易札・履歴を維持したOpenAI移行版です。
 フロントはGitHub Pages、AIバックエンドはCloudflare Workers + SQLite Durable Objectsを使用します。
-**フロント・Workerを公開済み（AI生成は停止中）。** 公開・有料テスト3枚は承認済み。終了は2027年1月31日いっぱい（2月1日0:00 JST）。
+**フロント・Workerを公開済み。実APIテスト3枚が成功しました。** 終了は2027年1月31日いっぱい（2月1日0:00 JST）。
 
 - アプリ: https://kns3k8642-jpg.github.io/hitsuji-omikuji-2027-openai/
 - ソース: https://github.com/kns3k8642-jpg/hitsuji-omikuji-2027-openai
@@ -48,7 +48,7 @@ npx wrangler secret put ADMIN_TOKEN
 OpenAIはこのアプリ専用Project/APIキーを推奨。API利用の課金設定・画像モデルの利用権限/組織確認はOpenAI側で必要です。
 
 5. 発行されたWorker URLをGitHub Repository variable `VITE_API_BASE_URL`へ設定。Pagesワークフローを手動実行します。
-   Pages自体の期限後削除には通常のGITHUB_TOKENでは権限が足りません。新規repoだけを対象としPages(write)・Administration(write)、2027-02-05以降の有効期限を持つfine-grained PATを作成し、Repository Secret `PAGES_ADMIN_TOKEN` に登録します。他repoへ権限を与えず、終了確認後に失効します。未登録ではアプリ/課金APIの期限停止のみ実施され、Pagesの削除ジョブは失敗します。
+   公開終了ジョブはGitHub標準のGITHUB_TOKENだけで動作します。追加PATは不要です。期限後は終了ページだけを新たに配信し、アプリJS・画像素材を配信対象から外します。Pages設定・ソースリポジトリ自体の削除ではありません。
 6. 有料テスト承認後、`worker/wrangler.toml` の `LIVE_ENABLED="true"` として再デプロイします。
 7. 承認された3枚をアプリから生成。全体500枠に計上し、usageと日本語の品質を確認。未承認の追加テストや自動再試行はしません。
 
@@ -113,7 +113,7 @@ Remove-Variable adminToken
 - カウンターリセット機能はありません。MAX_TOTAL_GENERATIONSは最大500、0/不正設定では停止します。
 
 公開終了は **2027-02-01 00:00 JST** を予定しています。Workerはサーバー時刻で拒否し、フロントは終了画面へ移ります。
-GitHub Actionsが同時刻以降にPagesを削除しますが、scheduleの遅延・実行失敗やCDNキャッシュで静的サイトの非公開化は遅れる場合があります。期限後の課金API受付はWorkerで遮断します。
+GitHub Actionsが同時刻以降にアプリ一式を公開終了ページへ置き換えます。追加トークンを使わず既存の公開権限で動作します。Pages設定・公開ソースは残ります。scheduleの遅延・実行失敗やCDNキャッシュで置き換えは遅れる場合がありますが、期限後の課金API受付はWorkerで遮断します。
 
 ## 料金・未確認
 
@@ -121,7 +121,7 @@ GitHub Actionsが同時刻以降にPagesを削除しますが、scheduleの遅�
 2026-12-31確認の公式単価は100万tokensあたり入力テキスト$5・入力画像$8・出力画像$30。
 公式ガイドの2.5計算器では、このサイズ/画質の出力は343tokens、出力部分$0.01029。入力テキスト分が加算されます。
 入力を仮に2,000〜6,000tokensとすると1枚$0.02029〜$0.04029、3枚$0.06087〜$0.12087、200枚$4.058〜$8.058、500枚$10.145〜$20.145（税/為替別）。実測・上限保証ではありません。
-日本語描画、実tokens、1枚料金、実機の共有操作、公開URLの疎通は未確認です。有料APIは承認後のみ使用します。
+実APIテスト3枚すべて成功。入力テキスト848/880/956tokens、出力は各343tokens。返却usageからの算定は各$0.01453/$0.01469/$0.01507、合計$0.04429、平均$0.0147633です。同条件なら200枚約$2.95、500枚約$7.38。請求画面の確定額とは区別します。日本語・運勢名・確率・枠内表示は3枚を目視確認しました。本文字数や任意入力の反映には揺れがあり、実機の共有操作は未確認です。テストは全体500回に含めました。
 
 公式仕様：
 - https://developers.openai.com/api/docs/models/gpt-image-2.5-flare
