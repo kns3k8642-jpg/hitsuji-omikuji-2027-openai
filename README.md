@@ -2,7 +2,11 @@
 
 既存デザイン・15運勢・抽選・100連祈祷・Canvas簡易札・履歴を維持したOpenAI移行版です。
 フロントはGitHub Pages、AIバックエンドはCloudflare Workers + SQLite Durable Objectsを使用します。
-**公開・有料テスト3枚は承認済み。** 公開終了は2027年1月31日いっぱい（2月1日0:00 JST）。認証・Secret設定後に公開します。
+**フロント・Workerを公開済み（AI生成は停止中）。** 公開・有料テスト3枚は承認済み。終了は2027年1月31日いっぱい（2月1日0:00 JST）。
+
+- アプリ: https://kns3k8642-jpg.github.io/hitsuji-omikuji-2027-openai/
+- ソース: https://github.com/kns3k8642-jpg/hitsuji-omikuji-2027-openai
+- API: https://hitsuji-omikuji-2027-openai.kns-3k8642.workers.dev
 
 ## ローカル起動・検証
 
@@ -26,11 +30,11 @@ Workerテストには同梱WranglerのMiniflareを使用します。テスト状
 
 ## 設定・公開
 
-公開予定：新規リポジトリ `kns3k8642-jpg/hitsuji-omikuji-2027-openai`、公開Pages `/hitsuji-omikuji-2027-openai/`。
+公開先：新規リポジトリ `kns3k8642-jpg/hitsuji-omikuji-2027-openai`、公開Pages `/hitsuji-omikuji-2027-openai/`。
 同名既存リポジトリがあれば作成・上書きを止めます。既存おみくじ案件は更新しません。
 
 1. GitHub CLI認証を確認し、公開承認後に新規publicリポジトリへ送ります。PagesはActions方式で有効化します。
-2. `worker/` で `npx wrangler login`。Cloudflare本人アカウントを確認します。
+2. `worker/` で `npx wrangler login --device --use-keyring --scopes account:read user:read workers:write workers_scripts:write workers_routes:write`。Cloudflare本人アカウントを確認します。通常のlocalhostコールバックでCLIが完了しない場合にもデバイス認証を使えます。
 3. 初回の `npm run deploy` は `LIVE_ENABLED=false` のまま実施。SecretがなくてもAI生成は停止します。
 4. 下記Secretを対話入力で登録します。キーをチャット・ファイル・GitHubに貼り付けないでください。
 
@@ -40,7 +44,7 @@ npx wrangler secret put QUOTA_HMAC_KEY
 npx wrangler secret put ADMIN_TOKEN
 ```
 
-`QUOTA_HMAC_KEY` と `ADMIN_TOKEN` はそれぞれ32文字以上の別々のランダム値をパスワード管理アプリで作成・保管します。
+`QUOTA_HMAC_KEY` と `ADMIN_TOKEN` は別々の暗号学的ランダム値を登録済みです。ローカルの控えはWindows資格情報マネージャーのservice `app-hitsuji-omikuji-2027-openai`、account名は各Secret名に保管しました。ファイルやログに値は保存していません。再登録時は既存値を使い、特にHMACキーを作り直さないでください。
 OpenAIはこのアプリ専用Project/APIキーを推奨。API利用の課金設定・画像モデルの利用権限/組織確認はOpenAI側で必要です。
 
 5. 発行されたWorker URLをGitHub Repository variable `VITE_API_BASE_URL`へ設定。Pagesワークフローを手動実行します。
@@ -68,6 +72,27 @@ OpenAIはこのアプリ専用Project/APIキーを推奨。API利用の課金設
 実請求は専用Projectを選んだ https://platform.openai.com/usage とBillingを確認します。反映遅延にも注意してください。
 
 PowerShellで管理者トークンを画面に出さず確認する例：
+
+このPCではWrangler導入済みのkeyringを使い、値を表示せず管理APIを呼び出せます。`worker/`で次を実行します。
+
+```powershell
+@'
+import {createRequire} from 'node:module';
+import {join} from 'node:path';
+const require=createRequire(import.meta.url);
+const {Entry}=require(join(process.env.APPDATA,'xdg.config','.wrangler','native','keyring','node_modules','@napi-rs','keyring'));
+const token=new Entry('app-hitsuji-omikuji-2027-openai','ADMIN_TOKEN').getPassword();
+if(!token)throw new Error('ADMIN_TOKEN not found in Windows Credential Manager');
+const api='https://hitsuji-omikuji-2027-openai.kns-3k8642.workers.dev';
+const headers={Authorization:'Bearer '+token,'Content-Type':'application/json'};
+// 停止は下の1行を有効化。再開は false を true に変更（環境設定・期限・残枠も必要）。
+// await fetch(api+'/api/admin/control',{method:'POST',headers,body:JSON.stringify({enabled:false})});
+const r=await fetch(api+'/api/admin/status',{headers});
+console.log(JSON.stringify(await r.json(),null,2));
+'@ | node --input-type=module
+```
+
+別PCでは保管先から管理トークンを安全に受け取り、次の方法でも管理できます。
 
 ```powershell
 $workerUrl = Read-Host 'Worker URL'

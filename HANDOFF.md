@@ -14,7 +14,7 @@
 ## 重要な確定判断
 - ユーザー回答：500回（テストを含む）、ブラウザごと20回。データ削除・別端末による回避は許容。
 - 失敗/不明も枠消費。実請求はOpenAIダッシュボード、応答usage算定値と区別。
-- 初期LIVE_ENABLED=false。Cloudflare認証期限切れ。本人ログイン・Secret設定が残る。公開先/public範囲・有料3枚テストは承認済み。
+- 初期LIVE_ENABLED=false。Worker公開済み、管理者停止もenabled=false。Cloudflareはdevice認証で利用可能。HMAC/ADMINは登録済み、OpenAI Secretは本人入力待ち。公開先/public範囲・有料3枚テストは承認済み。
 - 公開終了2027-02-01 0:00 JSTに確定（1月31日いっぱい）。
 - GitHub CLIはkns3k8642-jpg認証済み。新規repo候補hitsuji-omikuji-2027-openai。同名は作成直前に再確認。
 
@@ -26,3 +26,10 @@
 - テスト追加の2件の不整合は修正済み: Workerのredirect:errorは互換性flagが必要なのでmanualへ、DO由来responseはCORSヘッダー変更前に複製。
 - 既存esbuildとVite8のpeer不一致はesbuild0.28へ更新して解決。lockファイル生成済み。
 - 原本バックアップはCodex作業フォルダ `work/original/`。元ZIP/素材は変更していない。
+
+## 公開済み
+- Pages: https://kns3k8642-jpg.github.io/hitsuji-omikuji-2027-openai/
+- Worker: https://hitsuji-omikuji-2027-openai.kns-3k8642.workers.dev
+- PagesのVITE_API_BASE_URLは設定済み、Actions 52928658720成功。
+- 管理API200・全体500/未使用を確認。OPENAI_API_KEY待ちで有料API0回。
+- ADMIN_TOKEN/QUOTA_HMAC_KEYの控えはWindows資格情報マネージャー(service app-hitsuji-omikuji-2027-openai)。取得・管理例はREADME。値は公開していない。
